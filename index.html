@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distribuidora Maya</title>
+<meta name="claude:search" content="App de una distribuidora de productos de peluquería para el celular: buscar productos por nombre, código o código de barras y ver los precios de las listas 1, 2 y 3, con precio por caja y por unidad. Encabezado marrón con el logo de un perro, lista de productos con filtros por marca y aviso de productos con datos faltantes. Es como un catálogo de precios o punto de venta móvil.">
+<meta name="theme-color" content="#3b2a22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16110e);--card:light-dark(#fff,#211915);--line:light-dark(#eadfd6,#3a2e27);--ink:light-dark(#2b1f19,#f3ebe4);--mute:light-dark(#7a6a60,#b3a397);--brown:#3b2a22;--acc:#c8642a;--accs:light-dark(#fbeee5,#3a2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,.num{font-family:Montserrat,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--brown);color:#fff;padding:12px 16px 14px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;max-width:900px;margin:auto}
+.logo{background:#fff;border-radius:10px;padding:4px 8px;height:44px;display:flex;align-items:center}
+.logo img{height:36px;display:block}
+.estado{margin-left:auto;width:12px;height:12px;border-radius:50%;background:#7cc576;flex:none}.estado.off{background:#e8a33d}
+.listas{display:flex;background:#2a1d17;border-radius:12px;padding:3px}
+.listas button{border:0;background:none;color:#d9c9bd;min-width:44px;height:40px;border-radius:9px;font-weight:600;cursor:pointer}
+.listas button[aria-pressed=true]{background:var(--acc);color:#fff}
+.buscar{display:flex;gap:8px;max-width:900px;margin:12px auto 0}
+.buscar input{flex:1;height:48px;border-radius:12px;border:0;padding:0 14px;font-size:16px;background:#fff;color:#2b1f19}
+.scan{width:52px;height:48px;border-radius:12px;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+</style>
+<header>
+  <div class="top">
+    <div class="logo"><img id="logo" alt="Distribuidora Maya"></div>
+    <span class="estado" id="estado" title="Conexión"></span>
+    <div class="listas" role="group" aria-label="Lista de precios">
+      <button data-l="1" aria-pressed="false">L1</button><button data-l="2" aria-pressed="false">L2</button><button data-l="3" aria-pressed="true">L3</button>
+    </div>
+  </div>
+  <div class="buscar">
+    <input id="q" type="search" placeholder="Buscar por nombre o código (f933, fna6…)" autocomplete="off" aria-label="Buscar producto">
+    <button class="scan" id="scan" aria-label="Escanear código de barras"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button>
+  </div>
+</header>
+
+<style>
+main{max-width:900px;margin:auto;padding:0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 6px;scrollbar-width:none}
+.chips button{flex:none;height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.chips .err[aria-pressed=true]{background:#b3261e;border-color:#b3261e}
+.info{color:var(--mute);font-size:14px;margin:6px 0 4px}
+.prod{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer}
+.prod .d{flex:1}
+.prod b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.prod small{color:var(--mute);font-size:13px}
+.prod .p{text-align:right;white-space:nowrap}
+.prod .p .num{font-size:18px;font-weight:800}
+.prod .p small{display:block}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;background:var(--accs);color:var(--acc);font-weight:600;margin-right:4px}
+.tag.e{background:light-dark(#fde7e5,#3d1513);color:#d0362b}
+.mas{display:block;margin:16px auto;height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.vacio{text-align:center;color:var(--mute);padding:40px 0}
+</style>
+<section class="pant on" id="pProd"><main>
+  <div class="chips" id="chips"></div>
+  <p class="info" id="info"></p>
+  <div id="lista"></div>
+</main></section>
+<style>
+.pant{display:none}.pant.on{display:block}
+#login{position:fixed;inset:0;background:var(--brown);z-index:20;display:none;place-items:center;padding:24px}
+#login.on{display:grid}
+#login form{background:var(--bg);border-radius:20px;padding:24px;width:100%;max-width:380px;display:grid;gap:12px}
+#login img{width:100%;max-width:260px;margin:0 auto 8px;display:block}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.inp{height:48px;border-radius:12px;border:1px solid var(--line);padding:0 14px;font-size:16px;background:var(--card)}
+.btn{height:48px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer;padding:0 18px}
+.btn2{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;padding:0 18px}
+.err{color:#d0362b;font-size:14px;min-height:20px;margin:0}
+.caja{border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;display:grid;gap:10px}
+.caja h2{font-size:17px;margin:0}
+.caja p{margin:0;color:var(--mute);font-size:14px}
+</style>
+<div id="login"><form id="fLogin"><img src="img/logo.jpg" alt="Distribuidora Maya"><label>Email<input class="inp" id="lEmail" type="email" autocomplete="username" required></label><label>Contraseña<input class="inp" id="lPass" type="password" autocomplete="current-password" required></label><p class="err" id="lErr"></p><button class="btn" type="submit">Entrar</button></form></div>
+<section class="pant" id="pMas"><main>
+  <div class="caja"><h2>Productos</h2><p id="mInfo">—</p>
+    <p>Para actualizar: elegí el archivo <b>productos.csv</b> del Facturador (carpeta Facturador/datos en Proton Drive). Si querés, sumá también <b>tonos.csv</b>.</p>
+    <input type="file" id="fImp" accept=".csv,text/csv" multiple class="inp" style="padding-top:10px">
+    <p class="err" id="impMsg" style="color:var(--mute)"></p></div>
+  <div class="caja"><h2>Este equipo</h2><p id="mUser">—</p><p id="mVer">Versión 1 · etapa 1</p><button class="btn2" id="salir">Cerrar sesión</button></div>
+</main></section>
+<dialog id="conf"><div class="hoja"><h2 id="cT"></h2><p class="meta" id="cM"></p><div style="display:flex;gap:10px"><button class="btn2" id="cNo" style="flex:1">Cancelar</button><button class="btn" id="cSi" style="flex:1">Confirmar</button></div></div></dialog>
+
+
+<style>
+dialog{border:0;border-radius:20px 20px 0 0;padding:0;width:100%;max-width:560px;margin:auto auto 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.hoja{padding:20px 18px 28px}
+.hoja h2{font-size:20px;line-height:1.25;margin:0 0 6px}
+.hoja .meta{color:var(--mute);font-size:14px;margin:0 0 16px}
+.precios{display:grid;gap:10px}
+.fila{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line)}
+.fila.on{border-color:var(--acc);background:var(--accs)}
+.fila .l{font-weight:600;width:62px}
+.fila .v{margin-left:auto;text-align:right}
+.fila .v .num{font-size:20px;font-weight:800;display:block}
+.fila .v small{color:var(--mute);font-size:13px}
+.nota{font-size:13px;color:var(--mute);margin:14px 0 0}
+.cerrar{width:100%;height:48px;margin-top:18px;border-radius:12px;border:0;background:var(--brown);color:#fff;font-weight:600;cursor:pointer}
+#cam video{width:100%;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
+</style>
+<dialog id="det"><div class="hoja" id="detc"></div></dialog>
+<dialog id="cam"><div class="hoja"><h2>Escanear código</h2><p class="meta" id="camMsg">Apuntá la cámara al código de barras.</p><video id="vid" playsinline muted></video><button class="cerrar" id="camX">Cerrar</button></div></dialog>
+
+<style>
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:120px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);min-height:52px;cursor:pointer}
+nav button[aria-current=page]{color:var(--acc);font-weight:600}
+nav svg{width:24px;height:24px}
+.toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:520px;margin:auto;background:var(--brown);color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+</style>
+<nav>
+  <button data-s="vender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h2l2 11h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Vender</button>
+  <button data-s="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Ventas</button>
+  <button data-s="productos" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Productos</button>
+  <button data-s="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script src="lib/supabase.js"></script>
+<script src="precios.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
