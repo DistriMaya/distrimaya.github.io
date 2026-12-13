@@ -100,7 +100,7 @@ async function elegirPunto(obligatorio) {
   const usados = new Set();
   try { const { data } = await sb.from('comprobantes').select('punto').limit(5000); (data || []).forEach(x => usados.add(x.punto)); } catch (e) {}
   const html = `<h2>Punto de venta de este equipo</h2>
-    <p class="meta">Cada equipo tiene su número, así los comprobantes nunca se repiten aunque se venda sin internet. Usá el mismo que tiene en el Facturador: 1 PC de casa, 2 compu 2, 3 Hasar. Para el celular, uno nuevo (por ejemplo 4).</p>
+    <p class="meta">Cada equipo tiene su número, así los comprobantes nunca se repiten aunque se venda sin internet. Mientras sigas usando el Facturador, usá números que el Facturador no usa (1, 2 y 3 ya son suyos): por ejemplo 11 en el celular, 12 en la compu 2 y 13 en la Hasar.</p>
     <input class="inp" id="pNum" type="number" min="1" max="9999" inputmode="numeric" value="${punto || ''}" placeholder="Número">
     <p class="nota">${usados.size ? 'Ya usados en la base: ' + [...usados].sort((a, b) => a - b).join(', ') : ''}</p>
     <div class="dos">${obligatorio ? '' : '<button class="btn2" data-r="">Cancelar</button>'}<button class="btn" data-r="ok" ${obligatorio ? 'style="grid-column:1/-1"' : ''}>Guardar</button></div>`;

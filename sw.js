@@ -1,5 +1,5 @@
 // guarda la app en el equipo para que abra aunque no haya internet
-const V = 'maya-v2';
+const V = 'maya-v3';
 const ARCHIVOS = ['./', 'index.html', 'app.js', 'app.css', 'imprimir.js', 'vender.js', 'ventas.js', 'precios.js', 'manifest.webmanifest', 'img/logo.jpg', 'img/icono-192.png', 'img/icono-512.png', 'img/logo_ticket.png', 'img/qr_resena.png', 'lib/supabase.js', 'lib/barcode.js', 'lib/zxing_reader.wasm'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
