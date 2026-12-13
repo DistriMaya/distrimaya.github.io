@@ -1,5 +1,5 @@
 // Cálculo de precios igual al Facturador (aritmética exacta en BigInt, redondeo "lejos del cero").
-const CFG = { recargo2: 15, recargo3: 32, redondeo3: 100, desc1: 3, desc2: 5, desc3: 10, minimo3: 10000, redondeoEf: 100, redondeoEf1: 1000 };
+const CFG = { datos: {}, recargo2: 15, recargo3: 32, redondeo3: 100, desc1: 3, desc2: 5, desc3: 10, minimo3: 10000, redondeoEf: 100, redondeoEf1: 1000 };
 
 // texto decimal ("19322.399999999998") -> [numerador BigInt, escala BigInt] exactos
 function dec(s) {
