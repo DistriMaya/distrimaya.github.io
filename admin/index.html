@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Distribuidora Maya</title>
+<meta name="theme-color" content="#3b2a22">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icono-192.png">
+<link rel="apple-touch-icon" href="img/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="top">
+    <div class="logo"><img src="img/logo.jpg" alt="Distribuidora Maya"></div>
+    <button class="estado" id="estado" type="button"><span class="dot"></span><span id="estadoTxt">Conectado</span></button>
+  </div>
+</header>
+
+<!-- ================= VENDER ================= -->
+<section class="pant" id="pVender"><main>
+  <div class="vcab">
+    <div class="vnum" id="vNum">Comprobante N° —</div>
+    <div class="vcli">
+      <input class="inp" id="vCliente" list="dlClientes" placeholder="Consumidor final" autocomplete="off" aria-label="Cliente">
+      <div class="listas" id="vListas" role="group" aria-label="Lista">
+        <button data-l="1">L1</button><button data-l="2">L2</button><button data-l="3" aria-pressed="true">L3</button>
+      </div>
+    </div>
+    <div class="vbus">
+      <input class="inp" id="vBuscar" type="search" placeholder="Producto, código o f1 x6" autocomplete="off" aria-label="Buscar producto">
+      <button class="scan" id="vScan" aria-label="Escanear"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button>
+    </div>
+    <div class="vres" id="vRes"></div>
+  </div>
+  <div class="vitems" id="vItems"></div>
+  <div class="vextra">
+    <button class="btn2 chico" id="vManual">+ Producto a mano</button>
+    <button class="btn2 chico" id="vBonif">+ Bonificación</button>
+    <button class="btn2 chico" id="vCancelar">Cancelar venta</button>
+  </div>
+</main>
+  <div class="vpie">
+    <div class="vtot" id="vTot"></div>
+    <div class="vbot">
+      <button class="btn2" id="vPresu">Presupuesto</button>
+      <button class="btn" id="vCobrar">COBRAR</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VENTAS ================= -->
+<section class="pant" id="pVentas"><main>
+  <div class="vfil">
+    <div class="seg" id="vtTipo"><button data-t="venta" aria-pressed="true">Ventas</button><button data-t="presupuesto">Presupuestos</button></div>
+    <input class="inp" id="vtDia" type="date" aria-label="Día">
+    <input class="inp" id="vtBus" type="search" placeholder="Cliente o número" aria-label="Buscar">
+  </div>
+  <div class="vtres" id="vtRes"></div>
+  <div id="vtLista"></div>
+</main></section>
+
+<!-- ================= PRODUCTOS ================= -->
+<section class="pant" id="pProd"><main>
+  <div class="pbus">
+    <input class="inp" id="q" type="search" placeholder="Buscar por nombre o código (f933, fna6…)" autocomplete="off" aria-label="Buscar producto">
+    <button class="scan" id="scan" aria-label="Escanear código de barras"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg></button>
+    <div class="listas" id="pListas" role="group" aria-label="Lista de precios"><button data-l="1">L1</button><button data-l="2">L2</button><button data-l="3">L3</button></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="info" id="info"></p>
+  <div id="lista"></div>
+</main></section>
+
+<!-- ================= MÁS ================= -->
+<section class="pant" id="pMas"><main>
+  <div class="caja"><h2>Este equipo</h2>
+    <p id="mPunto">—</p>
+    <button class="btn2" id="mCambiarPunto">Cambiar punto de venta</button>
+    <p id="mUser">—</p><p id="mVer">Versión 2 · Vender</p>
+    <button class="btn2" id="salir">Cerrar sesión</button></div>
+  <div class="caja"><h2>Listas de precios</h2>
+    <p class="nota">Tocá una para bajarla.</p>
+    <div id="lnArch"><p class="nota">—</p></div>
+    <p style="margin-top:12px"><b>Cargar lista nueva</b>: elegí el archivo que te mandó Claude (termina en <b>.json</b>).</p>
+    <input type="file" id="lnSubir" accept=".json,application/json" class="inp" style="padding-top:10px">
+    <p class="nota" id="lnMsg"></p></div>
+  <div class="caja"><h2>Facturador de PC</h2>
+    <p id="fpVer">Versión guardada: —</p>
+    <p>Bajá el instalador, descomprimilo y hacé doble clic en <b>instalar.bat</b>. Queda en <b>C:\Facturador online</b> con un acceso directo en el escritorio.</p>
+    <button class="btn" id="fpBajar">Descargar Facturador (.zip)</button>
+    <details><summary class="nota">Subir una versión nueva (cuando Claude te la prepare)</summary>
+      <p class="nota">Elegí el <b>.zip</b> que te mandó Claude (o todos los archivos de la carpeta).</p>
+      <input type="file" id="fpSubir" multiple accept=".zip,.vb,.bat,.ico,.png,application/zip" class="inp" style="padding-top:10px"></details>
+    <p class="nota" id="fpMsg"></p></div>
+  <div class="caja"><h2>Productos</h2><p id="mInfo">—</p>
+    <p>Para actualizar: elegí <b>productos.csv</b> y <b>tonos.csv</b> del Facturador (Proton Drive → Facturador → datos).</p>
+    <input type="file" id="fImp" accept=".csv,text/csv" multiple class="inp" style="padding-top:10px">
+    <p class="nota" id="impMsg"></p></div>
+</main></section>
+
+<nav>
+  <button data-s="vender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h2l2 11h11l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Vender</button>
+  <button data-s="ventas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Ventas</button>
+  <button data-s="productos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Productos</button>
+  <button data-s="mas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Más</button>
+</nav>
+</div>
+
+<datalist id="dlClientes"></datalist>
+<div id="login"><form id="fLogin"><img src="img/logo.jpg" alt="Distribuidora Maya"><label>Email<input class="inp" id="lEmail" type="email" autocomplete="username" required></label><label>Contraseña<input class="inp" id="lPass" type="password" autocomplete="current-password" required></label><p class="err" id="lErr"></p><button class="btn" type="submit">Entrar</button></form></div>
+<dialog id="dlg"><div class="hoja" id="dlgC"></div></dialog>
+<dialog id="cam"><div class="hoja"><h2>Escanear código</h2><p class="meta" id="camMsg">Apuntá la cámara al código de barras.</p><video id="vid" playsinline muted></video><button class="cerrar" id="camX">Cerrar</button></div></dialog>
+<div class="toast" id="toast"></div>
+<div id="impresion"></div>
+
+<script src="lib/supabase.js"></script>
+<script src="precios.js"></script>
+<script src="app.js"></script>
+<script src="imprimir.js"></script>
+<script src="vender.js"></script>
+<script src="ventas.js"></script>
+<script src="programa.js"></script>
+<script src="listas.js"></script>
+</body>
+</html>
