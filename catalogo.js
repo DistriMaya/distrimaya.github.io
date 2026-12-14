@@ -65,7 +65,7 @@ function dibujar() {
     const t2 = ts.filter(t => coinciden(p.descripcion + ' ' + p.marca + ' ' + t.num + ' ' + t.nom) || coinciden(t.num + ' ' + t.nom));
     if (t2.length) { vis.push(p); tonosVis.set(p.id, t2); }
   }
-  $('#info').textContent = vis.length ? `${vis.length} productos` + (cliente ? ` · tus precios de lista ${cliente.lista}` : ' · precios por unidad para consumidor final') : 'No encontramos productos con esa búsqueda.';
+  $('#info').textContent = vis.length ? `${vis.length} productos` + (cliente ? '' : ' · precios por unidad para consumidor final') : 'No encontramos productos con esa búsqueda.';
   let html = '', ult = null;
   for (const p of vis) {
     if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
@@ -84,7 +84,7 @@ function mostrarCliente() {
   const b = $('#bAcceso'), c = $('#cinta');
   if (cliente) {
     b.textContent = 'Mi acceso'; b.classList.add('dentro');
-    c.innerHTML = `Hola, <b>${esc(cliente.nombre)}</b>: estás viendo tus precios de <b>lista ${cliente.lista}</b>. <button type="button" id="bSalir">Salir</button>`;
+    c.innerHTML = `Hola, <b>${esc(cliente.nombre)}</b> <button type="button" id="bSalir">Salir</button>`;
     c.hidden = false;
     $('#bSalir').onclick = salir;
   } else {
