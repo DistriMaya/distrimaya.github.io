@@ -69,7 +69,11 @@
         <label>Código postal<input class="inp" id="pCP" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div>
         <label>Provincia<input class="inp" id="pProvincia" autocomplete="address-level1" maxlength="60"></label>
       </div>
-      <p class="nota pagoinfo">El pago es online con <b>Mercado Pago</b> (tarjeta de crédito, débito o dinero en cuenta).</p>
+      <p class="nota pagoinfo" id="cPagoMP">El pago es online con <b>Mercado Pago</b> (tarjeta de crédito, débito o dinero en cuenta).</p>
+      <fieldset id="cPagoCli" hidden><legend>¿Cómo pagás?</legend>
+        <label class="op"><input type="radio" name="pago" value="Efectivo" checked> Efectivo</label>
+        <label class="op"><input type="radio" name="pago" value="Transferencia"> Transferencia</label>
+      </fieldset>
       <label>Notas (opcional)<textarea class="inp" id="pNotas" rows="2" maxlength="500"></textarea></label>
       <p class="err" id="errPedido" role="alert"></p>
       <button class="btn grande" id="bEnviar" type="submit">Ir a pagar</button>
@@ -86,6 +90,6 @@
 </dialog>
 
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js?v=6"></script>
+<script src="catalogo.js?v=7"></script>
 </body>
 </html>

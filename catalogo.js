@@ -203,12 +203,30 @@ function dibujarCarrito() {
     `<div class="ls">${plata(l.sub / 100, dec)}</div></div>`).join('');
   const tot = ls.reduce((a, l) => a + l.sub, 0);
   const envio = document.querySelector('input[name=entrega]:checked')?.value === 'correo';
-  $('#cTotales').innerHTML = `<div class="tf ef"><span>Total</span><b>${plata(tot / 100, true)}</b></div>` +
+  const efe = cliente && pagoElegido() === 'Efectivo';
+  $('#cTotales').innerHTML = `<div class="tf${efe ? '' : ' ef'}"><span>Total</span><b>${plata(tot / 100, true)}</b></div>` +
+    (efe ? `<div class="tf ef"><span>Pagando en efectivo</span><b id="totEf">…</b></div>` : '') +
     (envio ? '<div class="tf"><span>Envío por Correo Argentino</span><span>a cotizar</span></div>' : '');
+  $('#cPagoMP').hidden = !!cliente; $('#cPagoCli').hidden = !cliente;
+  $('#bEnviar').textContent = cliente ? 'Enviar pedido' : 'Ir a pagar';
+  if (efe && tot > 0) pedirEfectivo(tot / 100);
   $('#cDatos').hidden = !!cliente;
   $('#cHola').hidden = !cliente;
   if (cliente) $('#cHola').textContent = `Pedido a nombre de ${cliente.nombre}.`;
   $('#cDir').hidden = !envio;
+}
+
+function pagoElegido() { return document.querySelector('input[name=pago]:checked')?.value || 'Efectivo'; }
+// total en efectivo: lo calcula la base de datos con la misma regla y configuración que el Facturador
+let efPedido = 0;
+async function pedirEfectivo(total) {
+  const n = ++efPedido;
+  try {
+    const { data, error } = await sb.rpc('efectivo_web', { p_codigo: codigo, p_total: total });
+    if (error) throw error;
+    if (n !== efPedido || !$('#totEf')) return;
+    $('#totEf').textContent = plata(Number(data), true);
+  } catch (e) { if (n === efPedido && $('#totEf')) $('#totEf').textContent = 'se calcula al enviar'; }
 }
 
 document.addEventListener('click', e => {
@@ -219,7 +237,7 @@ document.addEventListener('click', e => {
 });
 $('#barra').onclick = () => { $('#cOk').hidden = true; $('#cForm').hidden = false; $('#errPedido').textContent = ''; dibujarCarrito(); $('#dCarrito').showModal(); };
 $('#bCerrarC').onclick = () => $('#dCarrito').close();
-document.querySelectorAll('input[name=entrega]').forEach(r => r.addEventListener('change', dibujarCarrito));
+document.querySelectorAll('input[name=entrega], input[name=pago]').forEach(r => r.addEventListener('change', dibujarCarrito));
 $('#fPedido').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
@@ -227,7 +245,7 @@ $('#fPedido').addEventListener('submit', async e => {
   const pedido = {
     codigo: codigo || null, nombre: v('#pNombre'), telefono: v('#pTel'), entrega,
     direccion: v('#pDireccion'), localidad: v('#pLocalidad'), provincia: v('#pProvincia'), cp: v('#pCP'),
-    pago: 'Transferencia', notas: v('#pNotas'),
+    pago: cliente ? pagoElegido() : 'MercadoPago', notas: v('#pNotas'),
     items: carrito.map(c => ({ id: c.id, tono: c.tono || null, unidad: !!c.unidad, cantidad: c.cant }))
   };
   if (!cliente && pedido.nombre.length < 2) { $('#errPedido').textContent = 'Escribí tu nombre.'; return; }
@@ -239,11 +257,22 @@ $('#fPedido').addEventListener('submit', async e => {
     if (error) throw error;
     carrito = []; guardarCarrito(); dibujar(); dibujarBarra();
     $('#cForm').hidden = true; $('#cOk').hidden = false;
-    $('#okTit').textContent = 'Te llevamos a Mercado Pago…';
-    $('#okNum').textContent = data.numero;
-    $('#okTot').textContent = `Total ${plata(data.total, true)}` + (entrega === 'correo' ? ' + envío a cotizar.' : '.');
-    $('#okNota').textContent = '';
-    await irAPagar(data.numero);
+    $('#okNum').textContent = data.numero; $('#bPagar').hidden = true;
+    const env = entrega === 'correo' ? ' + envío a cotizar.' : '.';
+    if (data.pago === 'mercadopago') {
+      $('#okTit').textContent = 'Te llevamos a Mercado Pago…';
+      $('#okTot').textContent = `Total ${plata(data.total, true)}` + env;
+      $('#okNota').textContent = '';
+      await irAPagar(data.numero);
+    } else {
+      $('#okTit').textContent = '¡Recibimos tu pedido!';
+      $('#okTot').textContent = data.pago === 'efectivo'
+        ? `Total en efectivo ${plata(data.efectivo, true)}` + env
+        : `Total por transferencia ${plata(data.total, true)}` + env;
+      $('#okNota').textContent = data.pago === 'efectivo'
+        ? 'Te escribimos por WhatsApp para coordinar la entrega.'
+        : 'Te escribimos por WhatsApp con los datos para la transferencia.';
+    }
   } catch (er) {
     $('#errPedido').textContent = (er && er.message && !/fetch|network/i.test(er.message)) ? er.message : 'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo.';
   } finally { $('#bEnviar').disabled = false; }
