@@ -341,5 +341,5 @@ marcarLista(); render(); estado();
 setTimeout(() => { ir(leer('pant', 'vender')); entrar(); });
 
 return { sb, $, esc, norm, guardar, leer, CF, D, conMarca, cent, aNum, leerNumero, cant, buscar, tonosQueEmpiezan, cantidadTono, tonoExacto, codClave,
-  abrir, preguntar, toast, escanear, encolar, subir, proximo, usarNumero, numTexto, get punto() { return punto; }, ir, VERSION };
+  abrir, preguntar, toast, escanear, encolar, subir, proximo, usarNumero, numTexto, get punto() { return punto; }, ir, cargar, VERSION };
 })();

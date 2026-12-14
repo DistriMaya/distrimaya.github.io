@@ -84,6 +84,12 @@
     <button class="btn2" id="mCambiarPunto">Cambiar punto de venta</button>
     <p id="mUser">—</p><p id="mVer">Versión 2 · Vender</p>
     <button class="btn2" id="salir">Cerrar sesión</button></div>
+  <div class="caja"><h2>Listas de precios</h2>
+    <p class="nota">Tocá una para bajarla.</p>
+    <div id="lnArch"><p class="nota">—</p></div>
+    <p style="margin-top:12px"><b>Cargar lista nueva</b>: elegí el archivo que te mandó Claude (termina en <b>.json</b>).</p>
+    <input type="file" id="lnSubir" accept=".json,application/json" class="inp" style="padding-top:10px">
+    <p class="nota" id="lnMsg"></p></div>
   <div class="caja"><h2>Facturador de PC</h2>
     <p id="fpVer">Versión guardada: —</p>
     <p>Bajá el instalador, descomprimilo y hacé doble clic en <b>instalar.bat</b>. Queda en <b>C:\Facturador online</b> con un acceso directo en el escritorio.</p>
@@ -120,5 +126,6 @@
 <script src="vender.js"></script>
 <script src="ventas.js"></script>
 <script src="programa.js"></script>
+<script src="listas.js"></script>
 </body>
 </html>
