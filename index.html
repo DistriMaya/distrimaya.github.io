@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="admin/img/icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="catalogo.css">
+<link rel="stylesheet" href="catalogo.css?v=2">
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
 <div class="cinta" id="cinta" hidden></div>
 <main>
   <div class="bus">
-    <input class="inp" id="q" type="search" placeholder="Buscar producto o marca" autocomplete="off" aria-label="Buscar producto">
+    <input class="inp" id="q" type="search" placeholder="Buscar producto, marca o color (ej: 7.11)" autocomplete="off" aria-label="Buscar producto">
   </div>
   <div class="chips" id="marcas" role="group" aria-label="Marcas"></div>
   <p class="info" id="info">Cargando productos…</p>
@@ -47,6 +47,6 @@
 </dialog>
 
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js"></script>
+<script src="catalogo.js?v=2"></script>
 </body>
 </html>

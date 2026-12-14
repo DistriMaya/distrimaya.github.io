@@ -41,3 +41,7 @@ dialog h2{margin:0 0 6px;font-size:20px}
 .btn:disabled{opacity:.6}
 .btn2{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.prod.tint{grid-column:1/-1}
+.tonos{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.tonos li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px;line-height:1.25}
+.tonos b{font-family:Montserrat,system-ui,sans-serif;color:var(--acc);margin-right:4px}
