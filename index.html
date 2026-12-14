@@ -69,23 +69,23 @@
         <label>Código postal<input class="inp" id="pCP" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div>
         <label>Provincia<input class="inp" id="pProvincia" autocomplete="address-level1" maxlength="60"></label>
       </div>
-      <p class="nota pagoinfo">El pago es online, por transferencia: te mandamos los datos por WhatsApp al confirmar el pedido.</p>
+      <p class="nota pagoinfo">El pago es online con <b>Mercado Pago</b> (tarjeta de crédito, débito o dinero en cuenta).</p>
       <label>Notas (opcional)<textarea class="inp" id="pNotas" rows="2" maxlength="500"></textarea></label>
       <p class="err" id="errPedido" role="alert"></p>
-      <button class="btn grande" id="bEnviar" type="submit">Enviar pedido</button>
-      <p class="nota">Te confirmamos el pedido por WhatsApp antes de prepararlo.</p>
+      <button class="btn grande" id="bEnviar" type="submit">Ir a pagar</button>
     </form>
   </div>
   <div id="cOk" hidden>
-    <p class="okt">¡Recibimos tu pedido!</p>
-    <p>Número <b id="okNum"></b></p>
+    <p class="okt" id="okTit">¡Recibimos tu pedido!</p>
+    <p>Pedido N° <b id="okNum"></b></p>
     <p id="okTot"></p>
-    <p class="nota">Te escribimos por WhatsApp para confirmarlo y pasarte los datos de pago.</p>
+    <p class="nota" id="okNota"></p>
+    <button class="btn grande" type="button" id="bPagar" hidden>Pagar con Mercado Pago</button>
     <button class="btn" type="button" onclick="document.getElementById('dCarrito').close()">Seguir mirando</button>
   </div>
 </dialog>
 
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js?v=5"></script>
+<script src="catalogo.js?v=6"></script>
 </body>
 </html>
