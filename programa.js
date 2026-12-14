@@ -36,7 +36,23 @@ $('#fpBajar').addEventListener('click', async () => {
   } catch (e) { msg('No se pudo descargar: ' + (e.message || e)); }
 });
 $('#fpSubir').addEventListener('change', async e => {
-  const files = [...e.target.files]; e.target.value = '';
+  let files = [...e.target.files]; e.target.value = '';
+  // también se puede elegir directamente el .zip que manda Claude
+  const zips = files.filter(f => /\.zip$/i.test(f.name));
+  if (zips.length) {
+    try {
+      await zipLib(); const sueltos = files.filter(f => !/\.zip$/i.test(f.name));
+      for (const zf of zips) {
+        const z = await JSZip.loadAsync(await zf.arrayBuffer());
+        for (const ent of Object.values(z.files)) {
+          if (ent.dir) continue;
+          const nombre = ent.name.split('/').pop(); if (!nombre || nombre.startsWith('.')) continue;
+          sueltos.push(new File([await ent.async('uint8array')], nombre));
+        }
+      }
+      files = sueltos;
+    } catch (er) { return msg('No pude abrir el .zip: ' + (er.message || er)); }
+  }
   const fv = files.find(f => f.name === 'Facturador.vb');
   if (!fv) return msg('Falta Facturador.vb entre los archivos elegidos.');
   const m = (await fv.text()).match(/Public Const VERSION As String = "([^"]*)"/);
