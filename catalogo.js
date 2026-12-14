@@ -201,10 +201,9 @@ function dibujarCarrito() {
     `<div class="step"><button type="button" data-mas="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" data-d="-1" aria-label="Uno menos">−</button><span>${l.c.cant}</span>` +
     `<button type="button" data-mas="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" data-d="1" aria-label="Uno más">+</button></div>` +
     `<div class="ls">${plata(l.sub / 100, dec)}</div></div>`).join('');
-  const tot = ls.reduce((a, l) => a + l.sub, 0), ef = efectivoDe(tot, lista);
+  const tot = ls.reduce((a, l) => a + l.sub, 0);
   const envio = document.querySelector('input[name=entrega]:checked')?.value === 'correo';
-  $('#cTotales').innerHTML = `<div class="tf"><span>Total por transferencia</span><b>${plata(tot / 100, true)}</b></div>` +
-    `<div class="tf ef"><span>Pagando en efectivo</span><b>${plata(ef / 100, true)}</b></div>` +
+  $('#cTotales').innerHTML = `<div class="tf ef"><span>Total</span><b>${plata(tot / 100, true)}</b></div>` +
     (envio ? '<div class="tf"><span>Envío por Correo Argentino</span><span>a cotizar</span></div>' : '');
   $('#cDatos').hidden = !!cliente;
   $('#cHola').hidden = !cliente;
@@ -228,7 +227,7 @@ $('#fPedido').addEventListener('submit', async e => {
   const pedido = {
     codigo: codigo || null, nombre: v('#pNombre'), telefono: v('#pTel'), entrega,
     direccion: v('#pDireccion'), localidad: v('#pLocalidad'), provincia: v('#pProvincia'), cp: v('#pCP'),
-    pago: document.querySelector('input[name=pago]:checked')?.value || 'Efectivo', notas: v('#pNotas'),
+    pago: 'Transferencia', notas: v('#pNotas'),
     items: carrito.map(c => ({ id: c.id, tono: c.tono || null, unidad: !!c.unidad, cantidad: c.cant }))
   };
   if (!cliente && pedido.nombre.length < 2) { $('#errPedido').textContent = 'Escribí tu nombre.'; return; }
@@ -241,7 +240,7 @@ $('#fPedido').addEventListener('submit', async e => {
     carrito = []; guardarCarrito(); dibujar(); dibujarBarra();
     $('#cForm').hidden = true; $('#cOk').hidden = false;
     $('#okNum').textContent = data.numero;
-    $('#okTot').textContent = `Total ${plata(data.total, true)} (en efectivo ${plata(data.efectivo, true)})` + (entrega === 'correo' ? ' + envío a cotizar.' : '.');
+    $('#okTot').textContent = `Total ${plata(data.total, true)}` + (entrega === 'correo' ? ' + envío a cotizar.' : '.');
   } catch (er) {
     $('#errPedido').textContent = (er && er.message && !/fetch|network/i.test(er.message)) ? er.message : 'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo.';
   } finally { $('#bEnviar').disabled = false; }

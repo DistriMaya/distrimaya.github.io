@@ -69,10 +69,7 @@
         <label>Código postal<input class="inp" id="pCP" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div>
         <label>Provincia<input class="inp" id="pProvincia" autocomplete="address-level1" maxlength="60"></label>
       </div>
-      <fieldset><legend>¿Cómo pagás?</legend>
-        <label class="op"><input type="radio" name="pago" value="Efectivo" checked> Efectivo</label>
-        <label class="op"><input type="radio" name="pago" value="Transferencia"> Transferencia</label>
-      </fieldset>
+      <p class="nota pagoinfo">El pago es online, por transferencia: te mandamos los datos por WhatsApp al confirmar el pedido.</p>
       <label>Notas (opcional)<textarea class="inp" id="pNotas" rows="2" maxlength="500"></textarea></label>
       <p class="err" id="errPedido" role="alert"></p>
       <button class="btn grande" id="bEnviar" type="submit">Enviar pedido</button>
@@ -83,12 +80,12 @@
     <p class="okt">¡Recibimos tu pedido!</p>
     <p>Número <b id="okNum"></b></p>
     <p id="okTot"></p>
-    <p class="nota">Te escribimos por WhatsApp para confirmarlo.</p>
+    <p class="nota">Te escribimos por WhatsApp para confirmarlo y pasarte los datos de pago.</p>
     <button class="btn" type="button" onclick="document.getElementById('dCarrito').close()">Seguir mirando</button>
   </div>
 </dialog>
 
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js?v=4"></script>
+<script src="catalogo.js?v=5"></script>
 </body>
 </html>
