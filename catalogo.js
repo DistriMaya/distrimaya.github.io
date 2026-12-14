@@ -7,9 +7,14 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plata = (n, dec) => '$ ' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 });
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const GUARDA = 'maya_codigo';
+const GUARDA = 'maya_codigo', CARRITO = 'maya_carrito';
 let prods = [], tonos = new Map(), marca = '', cliente = null, codigo = '';
 try { codigo = localStorage.getItem(GUARDA) || ''; } catch (e) {}
+// carrito: [{ id, tono, unidad, cant }]
+let carrito = [];
+try { carrito = JSON.parse(localStorage.getItem(CARRITO) || '[]').filter(x => x && x.id && x.cant > 0); } catch (e) { carrito = []; }
+const guardarCarrito = () => { try { localStorage.setItem(CARRITO, JSON.stringify(carrito)); } catch (e) {} };
+const claveC = (id, tono, unidad) => id + '|' + (tono || '') + '|' + (unidad ? 1 : 0);
 
 async function cargar() {
   $('#info').textContent = 'Cargando productos…';
@@ -18,10 +23,10 @@ async function cargar() {
   prods = data;
   if (rt.data) {
     tonos = new Map();
-    for (const t of rt.data) { const x = partesTono(t.nombre); if (!tonos.has(t.producto_id)) tonos.set(t.producto_id, []); tonos.get(t.producto_id).push(x); }
+    for (const t of rt.data) { const x = partesTono(t.nombre); if (!tonos.has(t.producto_id)) tonos.set(t.producto_id, []); tonos.get(t.producto_id).push(Object.assign(x, { codigo: t.codigo, nombre: t.nombre })); }
     for (const l of tonos.values()) l.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
   }
-  dibujarMarcas(); dibujar();
+  dibujarMarcas(); dibujar(); dibujarBarra();
 }
 
 // "Tintura 7.11 Rubio ceniza intenso" -> { num: '7.11', nom: 'Rubio ceniza intenso', k: orden }
@@ -54,6 +59,24 @@ function precioHtml(p) {
   return `<div class="pr"><span class="p">${plata(p.precio, dec)}</span></div>`;
 }
 
+function cantDe(id, tono, unidad) {
+  const x = carrito.find(c => claveC(c.id, c.tono, c.unidad) === claveC(id, tono, unidad));
+  return x ? x.cant : 0;
+}
+
+function stepper(p, unidad, etiqueta) {
+  const n = cantDe(p.id, '', unidad);
+  if (!n) return `<button type="button" class="add" data-add="${p.id}" data-unidad="${unidad ? 1 : 0}">${etiqueta}</button>`;
+  return `<div class="step" role="group" aria-label="Cantidad"><button type="button" data-mas="${p.id}" data-unidad="${unidad ? 1 : 0}" data-d="-1" aria-label="Uno menos">−</button>` +
+    `<span>${n}${etiqueta.includes('unidad') ? ' u.' : etiqueta.includes('caja') ? ' cj.' : ''}</span>` +
+    `<button type="button" data-mas="${p.id}" data-unidad="${unidad ? 1 : 0}" data-d="1" aria-label="Uno más">+</button></div>`;
+}
+
+function botonesHtml(p) {
+  if (p.lista !== 3 && p.unidades > 1) return `<div class="btns">${stepper(p, false, 'Agregar caja')}${stepper(p, true, 'Agregar unidad')}</div>`;
+  return `<div class="btns">${stepper(p, false, 'Agregar')}</div>`;
+}
+
 function dibujar() {
   const q = norm($('#q').value).split(/\s+/).filter(Boolean);
   const coinciden = (texto) => q.every(w => norm(texto).includes(w));
@@ -71,10 +94,11 @@ function dibujar() {
     if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
     const ts = tonosVis.get(p.id) || [];
     if (ts.length) {
-      html += `<article class="prod tint"><div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio</span></div>${precioHtml(p)}` +
-        `<ul class="tonos">${ts.map(t => `<li><b>${esc(t.num)}</b> ${esc(t.nom)}</li>`).join('')}</ul></article>`;
+      html += `<article class="prod tint"><div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio · tocá un color para agregarlo</span></div>${precioHtml(p)}` +
+        `<ul class="tonos">${ts.map(t => { const n = cantDe(p.id, t.codigo, false);
+          return `<li><button type="button" class="tono${n ? ' en' : ''}" data-add="${p.id}" data-tono="${esc(t.codigo)}" aria-label="Agregar ${esc(t.num + ' ' + t.nom)}"><b>${esc(t.num)}</b> ${esc(t.nom)}${n ? `<span class="n">${n}</span>` : ''}</button></li>`; }).join('')}</ul></article>`;
     } else {
-      html += `<article class="prod"><div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}</article>`;
+      html += `<article class="prod" data-id="${p.id}"><div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}${botonesHtml(p)}</article>`;
     }
   }
   $('#lista').innerHTML = html;
@@ -125,6 +149,104 @@ $('#fAcceso').addEventListener('submit', async e => {
     $('#errAcceso').textContent = 'No hay conexión. Probá de nuevo.';
   } finally { $('#bEntrar').disabled = false; }
 });
+// ---------- carrito ----------
+function sumar(id, tono, unidad, d) {
+  id = Number(id); const k = claveC(id, tono, unidad);
+  let x = carrito.find(c => claveC(c.id, c.tono, c.unidad) === k);
+  if (!x) { if (d <= 0) return; x = { id, tono: tono || '', unidad: !!unidad, cant: 0 }; carrito.push(x); }
+  x.cant = Math.max(0, Math.min(999, x.cant + d));
+  carrito = carrito.filter(c => c.cant > 0);
+  guardarCarrito(); dibujar(); dibujarBarra();
+  if ($('#dCarrito').open) dibujarCarrito();
+}
+
+function lineas() {
+  const porId = new Map(prods.map(p => [p.id, p]));
+  const r = [];
+  for (const c of carrito) {
+    const p = porId.get(c.id); if (!p) continue;
+    let nombre = p.descripcion, precio, nota = '';
+    if (c.tono) { const t = (tonos.get(p.id) || []).find(t => t.codigo === c.tono); if (!t) continue; nombre = t.nombre; }
+    if (p.lista === 3) { precio = Number(p.precio); if (p.unidades > 1) nota = 'por unidad'; }
+    else if (c.unidad && p.unidades > 1) { precio = Number(p.precio_unidad); nota = 'por unidad'; }
+    else { precio = Number(p.precio); if (p.unidades > 1) nota = 'caja x' + p.unidades; }
+    const cent = Math.round(precio * 100);
+    r.push({ c, p, nombre, nota, cent, sub: cent * c.cant });
+  }
+  return r;
+}
+
+function efectivoDe(totalCent, lista) {
+  const pc = lista === 1 ? 3 : lista === 2 ? 5 : (totalCent > 1000000 ? 10 : 0);
+  let t = Math.round(totalCent * (100 - pc) / 100);
+  const red = (lista === 1 ? 1000 : 100) * 100;
+  t = Math.ceil(t / red) * red;
+  return Math.min(t, totalCent);
+}
+
+function dibujarBarra() {
+  const ls = lineas(); const n = ls.reduce((a, l) => a + l.c.cant, 0);
+  const b = $('#barra');
+  if (!n) { b.hidden = true; return; }
+  const tot = ls.reduce((a, l) => a + l.sub, 0);
+  b.hidden = false;
+  b.querySelector('span').textContent = `Ver pedido (${n}) · ${plata(tot / 100, (prods[0] || {}).lista !== 3)}`;
+}
+
+function dibujarCarrito() {
+  const ls = lineas(); const lista = (prods[0] || {}).lista || 3; const dec = lista !== 3;
+  if (!ls.length) { $('#cLineas').innerHTML = '<p class="nota">Tu pedido está vacío.</p>'; $('#cTotales').innerHTML = ''; $('#fPedido').hidden = true; return; }
+  $('#fPedido').hidden = false;
+  $('#cLineas').innerHTML = ls.map(l => `<div class="lin"><div class="ld"><div>${esc(l.nombre)}</div><div class="u">${plata(l.cent / 100, dec)}${l.nota ? ' · ' + l.nota : ''}</div></div>` +
+    `<div class="step"><button type="button" data-mas="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" data-d="-1" aria-label="Uno menos">−</button><span>${l.c.cant}</span>` +
+    `<button type="button" data-mas="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" data-d="1" aria-label="Uno más">+</button></div>` +
+    `<div class="ls">${plata(l.sub / 100, dec)}</div></div>`).join('');
+  const tot = ls.reduce((a, l) => a + l.sub, 0), ef = efectivoDe(tot, lista);
+  const envio = document.querySelector('input[name=entrega]:checked')?.value === 'correo';
+  $('#cTotales').innerHTML = `<div class="tf"><span>Total por transferencia</span><b>${plata(tot / 100, true)}</b></div>` +
+    `<div class="tf ef"><span>Pagando en efectivo</span><b>${plata(ef / 100, true)}</b></div>` +
+    (envio ? '<div class="tf"><span>Envío por Correo Argentino</span><span>a cotizar</span></div>' : '');
+  $('#cDatos').hidden = !!cliente;
+  $('#cHola').hidden = !cliente;
+  if (cliente) $('#cHola').textContent = `Pedido a nombre de ${cliente.nombre}.`;
+  $('#cDir').hidden = !envio;
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add]');
+  if (a) { sumar(a.dataset.add, a.dataset.tono || '', a.dataset.unidad === '1', 1); return; }
+  const m = e.target.closest('[data-mas]');
+  if (m) sumar(m.dataset.mas, m.dataset.tono || '', m.dataset.unidad === '1', Number(m.dataset.d));
+});
+$('#barra').onclick = () => { $('#cOk').hidden = true; $('#cForm').hidden = false; $('#errPedido').textContent = ''; dibujarCarrito(); $('#dCarrito').showModal(); };
+$('#bCerrarC').onclick = () => $('#dCarrito').close();
+document.querySelectorAll('input[name=entrega]').forEach(r => r.addEventListener('change', dibujarCarrito));
+$('#fPedido').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  const entrega = document.querySelector('input[name=entrega]:checked')?.value || 'retiro';
+  const pedido = {
+    codigo: codigo || null, nombre: v('#pNombre'), telefono: v('#pTel'), entrega,
+    direccion: v('#pDireccion'), localidad: v('#pLocalidad'), provincia: v('#pProvincia'), cp: v('#pCP'),
+    pago: document.querySelector('input[name=pago]:checked')?.value || 'Efectivo', notas: v('#pNotas'),
+    items: carrito.map(c => ({ id: c.id, tono: c.tono || null, unidad: !!c.unidad, cantidad: c.cant }))
+  };
+  if (!cliente && pedido.nombre.length < 2) { $('#errPedido').textContent = 'Escribí tu nombre.'; return; }
+  if (!cliente && pedido.telefono.replace(/\D/g, '').length < 8) { $('#errPedido').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
+  if (entrega === 'correo' && (pedido.direccion.length < 4 || pedido.cp.replace(/\D/g, '').length < 4)) { $('#errPedido').textContent = 'Para el envío escribí la dirección y el código postal.'; return; }
+  $('#bEnviar').disabled = true; $('#errPedido').textContent = '';
+  try {
+    const { data, error } = await sb.rpc('crear_pedido', { p: pedido });
+    if (error) throw error;
+    carrito = []; guardarCarrito(); dibujar(); dibujarBarra();
+    $('#cForm').hidden = true; $('#cOk').hidden = false;
+    $('#okNum').textContent = data.numero;
+    $('#okTot').textContent = `Total ${plata(data.total, true)} (en efectivo ${plata(data.efectivo, true)})` + (entrega === 'correo' ? ' + envío a cotizar.' : '.');
+  } catch (er) {
+    $('#errPedido').textContent = (er && er.message && !/fetch|network/i.test(er.message)) ? er.message : 'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo.';
+  } finally { $('#bEnviar').disabled = false; }
+});
+
 $('#marcas').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; marca = b.dataset.m; dibujarMarcas(); dibujar(); });
 $('#q').addEventListener('input', dibujar);
 

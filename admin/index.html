@@ -84,6 +84,13 @@
     <button class="btn2" id="mCambiarPunto">Cambiar punto de venta</button>
     <p id="mUser">—</p><p id="mVer">Versión 2 · Vender</p>
     <button class="btn2" id="salir">Cerrar sesión</button></div>
+  <div class="caja"><h2>Aviso de pedidos web</h2>
+    <p class="nota" id="avEstado">—</p>
+    <p class="nota">1) Agendá el número de CallMeBot (lo ves en callmebot.com) y mandale por WhatsApp: <b>I allow callmebot to send me messages</b>. 2) Te responde con tu clave (APIKEY). 3) Escribí acá tu número y esa clave.</p>
+    <input class="inp" id="avTel" type="tel" placeholder="Tu WhatsApp, ej: 11 2345-6789" style="margin-top:8px">
+    <input class="inp" id="avClave" autocomplete="off" placeholder="Clave que te mandó CallMeBot" style="margin-top:8px">
+    <button class="btn" id="avGuardar" type="button" style="margin-top:8px;width:100%">Guardar</button>
+    <p class="nota" id="avMsg"></p></div>
   <div class="caja"><h2>Listas de precios</h2>
     <p class="nota">Tocá una para bajarla.</p>
     <div id="lnArch"><p class="nota">—</p></div>
@@ -127,5 +134,6 @@
 <script src="ventas.js"></script>
 <script src="programa.js"></script>
 <script src="listas.js"></script>
+<script src="aviso.js"></script>
 </body>
 </html>

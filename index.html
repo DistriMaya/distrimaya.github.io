@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="admin/img/icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="catalogo.css?v=2">
+<link rel="stylesheet" href="catalogo.css?v=4">
 </head>
 <body>
 <header>
@@ -46,7 +46,49 @@
   </form>
 </dialog>
 
+<button class="barra" id="barra" type="button" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span></span></button>
+
+<dialog id="dCarrito" class="carrito">
+  <div class="ccab"><h2>Tu pedido</h2><button type="button" class="x" id="bCerrarC" aria-label="Cerrar">✕</button></div>
+  <div id="cForm">
+    <div id="cLineas"></div>
+    <div id="cTotales"></div>
+    <form id="fPedido">
+      <p class="nota" id="cHola" hidden></p>
+      <div id="cDatos">
+        <label>Nombre<input class="inp" id="pNombre" autocomplete="name" maxlength="80"></label>
+        <label>WhatsApp (con código de área)<input class="inp" id="pTel" type="tel" autocomplete="tel" inputmode="tel" placeholder="11 2345-6789" maxlength="20"></label>
+      </div>
+      <fieldset><legend>¿Cómo lo recibís?</legend>
+        <label class="op"><input type="radio" name="entrega" value="retiro" checked> Retiro en el local</label>
+        <label class="op"><input type="radio" name="entrega" value="correo"> Envío por Correo Argentino <span class="u">(costo a cotizar)</span></label>
+      </fieldset>
+      <div id="cDir" hidden>
+        <label>Dirección<input class="inp" id="pDireccion" autocomplete="street-address" maxlength="150"></label>
+        <div class="dos"><label>Localidad<input class="inp" id="pLocalidad" autocomplete="address-level2" maxlength="80"></label>
+        <label>Código postal<input class="inp" id="pCP" autocomplete="postal-code" inputmode="numeric" maxlength="10"></label></div>
+        <label>Provincia<input class="inp" id="pProvincia" autocomplete="address-level1" maxlength="60"></label>
+      </div>
+      <fieldset><legend>¿Cómo pagás?</legend>
+        <label class="op"><input type="radio" name="pago" value="Efectivo" checked> Efectivo</label>
+        <label class="op"><input type="radio" name="pago" value="Transferencia"> Transferencia</label>
+      </fieldset>
+      <label>Notas (opcional)<textarea class="inp" id="pNotas" rows="2" maxlength="500"></textarea></label>
+      <p class="err" id="errPedido" role="alert"></p>
+      <button class="btn grande" id="bEnviar" type="submit">Enviar pedido</button>
+      <p class="nota">Te confirmamos el pedido por WhatsApp antes de prepararlo.</p>
+    </form>
+  </div>
+  <div id="cOk" hidden>
+    <p class="okt">¡Recibimos tu pedido!</p>
+    <p>Número <b id="okNum"></b></p>
+    <p id="okTot"></p>
+    <p class="nota">Te escribimos por WhatsApp para confirmarlo.</p>
+    <button class="btn" type="button" onclick="document.getElementById('dCarrito').close()">Seguir mirando</button>
+  </div>
+</dialog>
+
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js?v=3"></script>
+<script src="catalogo.js?v=4"></script>
 </body>
 </html>
