@@ -160,3 +160,6 @@ dialog.fotos[open]{display:flex}
 .fesp{display:grid;justify-items:center;gap:14px;padding:20px 0}
 .rueda{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:gira 1s linear infinite}
 @keyframes gira{to{transform:rotate(360deg)}}
+
+/* hasta confirmar la sesión no se ve nada */
+body.cargando #app{visibility:hidden}

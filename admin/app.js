@@ -2,7 +2,9 @@
 window.M = (() => {
 const SB_URL = 'https://wnuramoensreqywxpwqm.supabase.co';
 const SB_KEY = 'sb_publishable_pRT0J0znU3XcvTlnqW805w_6_8vsggd';
-const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+// la sesión dura mientras la app esté abierta: al cerrarla y volver a abrirla pide email y contraseña
+try { for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token/.test(k)) localStorage.removeItem(k); } catch (e) {}
+const sb = supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storage: window.sessionStorage } });
 const VERSION = 2;
 
 const $ = s => document.querySelector(s);
@@ -318,8 +320,8 @@ $('#mCambiarPunto').addEventListener('click', () => elegirPunto(false));
 // ---------- sesión ----------
 async function entrar() {
   const { data } = await sb.auth.getSession();
-  if (!data.session) { $('#login').classList.add('on'); return; }
-  $('#login').classList.remove('on'); $('#mUser').textContent = 'Entraste como ' + data.session.user.email;
+  if (!data.session) { $('#login').classList.add('on'); document.body.classList.remove('cargando'); return; }
+  $('#login').classList.remove('on'); document.body.classList.remove('cargando'); $('#mUser').textContent = 'Entraste como ' + data.session.user.email;
   mostrarPunto();
   await cargar();
   if (!punto) await elegirPunto(true);
