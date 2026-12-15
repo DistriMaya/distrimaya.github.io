@@ -203,12 +203,13 @@ function dibujarCarrito() {
     `<div class="ls">${plata(l.sub / 100, dec)}</div></div>`).join('');
   const tot = ls.reduce((a, l) => a + l.sub, 0);
   const envio = document.querySelector('input[name=entrega]:checked')?.value === 'correo';
-  const efe = cliente && pagoElegido() === 'Efectivo';
+  const elige = eligePago();
+  const efe = elige && pagoElegido() === 'Efectivo';
   $('#cTotales').innerHTML = `<div class="tf${efe ? '' : ' ef'}"><span>Total</span><b>${plata(tot / 100, true)}</b></div>` +
     (efe ? `<div class="tf ef"><span>Pagando en efectivo</span><b id="totEf">…</b></div>` : '') +
     (envio ? '<div class="tf"><span>Envío por Correo Argentino</span><span>a cotizar</span></div>' : '');
-  $('#cPagoMP').hidden = !!cliente; $('#cPagoCli').hidden = !cliente;
-  $('#bEnviar').textContent = cliente ? 'Enviar pedido' : 'Ir a pagar';
+  $('#cPagoMP').hidden = elige; $('#cPagoCli').hidden = !elige;
+  $('#bEnviar').textContent = elige ? 'Enviar pedido' : 'Ir a pagar';
   if (efe && tot > 0) pedirEfectivo(tot / 100);
   $('#cDatos').hidden = !!cliente;
   $('#cHola').hidden = !cliente;
@@ -216,6 +217,8 @@ function dibujarCarrito() {
   $('#cDir').hidden = !envio;
 }
 
+// efectivo o transferencia: solo clientes con código de lista 1 o 2; el resto paga con Mercado Pago
+function eligePago() { return !!cliente && Number(cliente.lista) !== 3; }
 function pagoElegido() { return document.querySelector('input[name=pago]:checked')?.value || 'Efectivo'; }
 // total en efectivo: lo calcula la base de datos con la misma regla y configuración que el Facturador
 let efPedido = 0;
@@ -245,7 +248,7 @@ $('#fPedido').addEventListener('submit', async e => {
   const pedido = {
     codigo: codigo || null, nombre: v('#pNombre'), telefono: v('#pTel'), entrega,
     direccion: v('#pDireccion'), localidad: v('#pLocalidad'), provincia: v('#pProvincia'), cp: v('#pCP'),
-    pago: cliente ? pagoElegido() : 'MercadoPago', notas: v('#pNotas'),
+    pago: eligePago() ? pagoElegido() : 'MercadoPago', notas: v('#pNotas'),
     items: carrito.map(c => ({ id: c.id, tono: c.tono || null, unidad: !!c.unidad, cantidad: c.cant }))
   };
   if (!cliente && pedido.nombre.length < 2) { $('#errPedido').textContent = 'Escribí tu nombre.'; return; }
