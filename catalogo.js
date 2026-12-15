@@ -260,14 +260,17 @@ $('#fPedido').addEventListener('submit', async e => {
     if (error) throw error;
     carrito = []; guardarCarrito(); dibujar(); dibujarBarra();
     $('#cForm').hidden = true; $('#cOk').hidden = false;
-    $('#okNum').textContent = data.numero; $('#bPagar').hidden = true;
+    $('#bPagar').hidden = true;
     const env = entrega === 'correo' ? ' + envío a cotizar.' : '.';
     if (data.pago === 'mercadopago') {
+      // el pedido recién se confirma (y tiene número) cuando Mercado Pago aprueba el pago
+      $('#okNumL').hidden = true;
       $('#okTit').textContent = 'Te llevamos a Mercado Pago…';
       $('#okTot').textContent = `Total ${plata(data.total, true)}` + env;
       $('#okNota').textContent = '';
-      await irAPagar(data.numero);
+      await irAPagar(data.pendiente);
     } else {
+      $('#okNumL').hidden = false; $('#okNum').textContent = data.numero;
       $('#okTit').textContent = '¡Recibimos tu pedido!';
       $('#okTot').textContent = data.pago === 'efectivo'
         ? `Total en efectivo ${plata(data.efectivo, true)}` + env
@@ -289,49 +292,52 @@ async function mpLlamar(cuerpo) {
   if (!r.ok || d.error) throw new Error(d.error || 'error');
   return d;
 }
-async function irAPagar(numero) {
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ref = id => ES_UUID.test(id) ? { pendiente: id } : { numero: id };
+async function irAPagar(id) {
   $('#bPagar').hidden = true;
   try {
-    const d = await mpLlamar({ accion: 'pagar', numero });
-    if (d.estado === 'pagado') { mostrarPago(numero, 'pagado'); return; }
+    const d = await mpLlamar({ accion: 'pagar', ...ref(id) });
+    if (d.estado === 'pagado') { mostrarPago(id, 'pagado', d.numero); return; }
     location.href = d.checkout_url;
   } catch (e) {
-    $('#okTit').textContent = 'Tu pedido quedó guardado';
-    $('#okNota').textContent = 'No pudimos abrir Mercado Pago. Probá de nuevo con el botón, o escribinos por WhatsApp.';
-    $('#bPagar').hidden = false; $('#bPagar').onclick = () => irAPagar(numero);
+    $('#okTit').textContent = 'No pudimos abrir Mercado Pago';
+    $('#okNota').textContent = 'Tu pedido se confirma cuando lo pagás. Probá de nuevo con el botón, o escribinos por WhatsApp.';
+    $('#bPagar').hidden = false; $('#bPagar').onclick = () => irAPagar(id);
   }
 }
-function mostrarPago(numero, estado) {
+function mostrarPago(id, estado, numero) {
   $('#cForm').hidden = true; $('#cOk').hidden = false; $('#bPagar').hidden = true;
-  $('#okNum').textContent = numero; $('#okTot').textContent = '';
+  const n = numero || (ES_UUID.test(id) ? '' : id);
+  $('#okNumL').hidden = !n; $('#okNum').textContent = n; $('#okTot').textContent = '';
   if (estado === 'pagado') {
     $('#okTit').textContent = '¡Pago aprobado! Gracias por tu compra';
     $('#okNota').textContent = 'Te escribimos por WhatsApp para coordinar la entrega.';
   } else if (estado === 'pendiente') {
     $('#okTit').textContent = 'Tu pago está en proceso';
-    $('#okNota').textContent = 'Cuando Mercado Pago lo apruebe, preparamos tu pedido. Te avisamos por WhatsApp.';
+    $('#okNota').textContent = 'Tu pedido se confirma cuando Mercado Pago apruebe el pago. Te avisamos por WhatsApp.';
   } else {
     $('#okTit').textContent = 'El pago no se completó';
-    $('#okNota').textContent = 'Tu pedido quedó guardado. Podés intentar pagar de nuevo.';
-    $('#bPagar').hidden = false; $('#bPagar').onclick = () => { $('#okTit').textContent = 'Te llevamos a Mercado Pago…'; irAPagar(numero); };
+    $('#okNota').textContent = 'Tu pedido no se confirmó porque no se pagó. Podés intentar pagar de nuevo.';
+    $('#bPagar').hidden = false; $('#bPagar').onclick = () => { $('#okTit').textContent = 'Te llevamos a Mercado Pago…'; irAPagar(id); };
   }
   if (!$('#dCarrito').open) $('#dCarrito').showModal();
 }
 // vuelta desde Mercado Pago: ?pago=ok|error|pendiente&pedido=0050-...
 (async () => {
-  const q = new URLSearchParams(location.search), pago = q.get('pago'), numero = q.get('pedido');
-  if (!pago || !numero) return;
+  const q = new URLSearchParams(location.search), pago = q.get('pago'), id = q.get('pedido');
+  if (!pago || !id) return;
   history.replaceState(null, '', location.pathname);
-  let estado = pago === 'ok' ? 'pendiente' : pago === 'pendiente' ? 'pendiente' : 'error';
+  let estado = pago === 'ok' ? 'pendiente' : pago === 'pendiente' ? 'pendiente' : 'error', numero = '';
   try {
     for (let i = 0; i < 4; i++) {
-      const d = await mpLlamar({ accion: 'verificar', numero });
-      if (d.estado === 'pagado') { estado = 'pagado'; break; }
+      const d = await mpLlamar({ accion: 'verificar', ...ref(id) });
+      if (d.estado === 'pagado') { estado = 'pagado'; numero = d.numero || ''; break; }
       if (pago !== 'ok') break;
       await new Promise(r => setTimeout(r, 2500));
     }
   } catch (e) {}
-  mostrarPago(numero, estado);
+  mostrarPago(id, estado, numero);
 })();
 
 $('#marcas').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; marca = b.dataset.m; dibujarMarcas(); dibujar(); });
