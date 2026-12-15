@@ -142,3 +142,21 @@ label{font-size:14px;color:var(--mute);display:grid;gap:4px}
   #impresion{display:block}
   body{background:#fff}
 }
+
+/* ---------- fotos de productos ---------- */
+dialog.fotos{max-width:640px;height:92vh;padding:0;display:none;flex-direction:column}
+dialog.fotos[open]{display:flex}
+.fcab{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.fcab h2{margin:0;font-size:20px}
+.fcab .x{border:0;background:none;font-size:22px;width:44px;height:44px;cursor:pointer}
+.fbar{padding:0 16px}
+.fbar .chips{padding:8px 0 0}
+#foLista{overflow-y:auto;flex:1;padding:4px 16px 20px}
+.fit{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;cursor:pointer}
+.fit img,.fit .nof{width:64px;height:64px;border-radius:10px;flex:none;object-fit:cover;background:#fff;border:1px solid var(--line)}
+.fit .nof{display:grid;place-items:center;font-size:11px;color:var(--mute);background:var(--bg)}
+.fit .d{flex:1}.fit b{display:block;font-weight:600;font-size:15px;line-height:1.3}.fit small{color:var(--mute);font-size:13px}
+.fprev{width:100%;max-width:420px;aspect-ratio:1;object-fit:contain;justify-self:center;border-radius:14px;border:1px solid var(--line);background:#fff}
+.fesp{display:grid;justify-items:center;gap:14px;padding:20px 0}
+.rueda{width:44px;height:44px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}

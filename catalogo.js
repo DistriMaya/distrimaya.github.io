@@ -9,6 +9,36 @@ const plata = (n, dec) => '$ ' + Number(n).toLocaleString('es-AR', { minimumFrac
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const GUARDA = 'maya_codigo', CARRITO = 'maya_carrito';
 let prods = [], tonos = new Map(), marca = '', cliente = null, codigo = '';
+// fotos: índice { descripción: ruta } que arma la app de administración
+const FOTOS = 'https://wnuramoensreqywxpwqm.supabase.co/storage/v1/object/public/fotos/';
+let fotos = {};
+const fotosListas = fetch(FOTOS + 'indice.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : {}).then(x => { fotos = x || {}; }).catch(() => {});
+function fotoHtml(p) {
+  const r = fotos[p.descripcion];
+  if (r) return `<div class="ft"><img src="${esc(FOTOS + r)}" alt="${esc(p.descripcion)}" loading="lazy" decoding="async"></div>`;
+  return `<div class="ft vacia" aria-hidden="true"><span>${esc(p.marca || 'Distribuidora Maya')}</span></div>`;
+}
+// color aproximado de cada tono, para el circulito (nivel = número antes del punto, reflejos = números después)
+const NIVEL = ['#141110', '#1b1512', '#2a1d16', '#3b2719', '#4e3220', '#67432a', '#835a37', '#a27646', '#c19a62', '#d8b97f', '#e6cf9d', '#efdfb5', '#f4e8c8'];
+const REFLEJO = { 1: '#8d96a6', 2: '#8a5a8f', 3: '#d9a441', 4: '#c4582a', 5: '#8e2f2f', 6: '#b3262c', 7: '#6b4a32', 8: '#a99a8a', 9: '#b98a5c' };
+const FANTASIA = [['azul', '#1f5fbf'], ['celeste', '#5fb3e6'], ['verde', '#2e9e5b'], ['violeta', '#7b3fb0'], ['lila', '#a67bd1'], ['rosa', '#e46aa6'], ['fucsia', '#d1207a'],
+  ['rojo', '#c62828'], ['naranja', '#ef7d22'], ['amarillo', '#f2c12e'], ['plata', '#c0c4c8'], ['gris', '#8d939a'], ['negro', '#141110'], ['blanco', '#f4f1ea'], ['cobre', '#c4582a']];
+function mezcla(a, b, k) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
+}
+function colorTono(t) {
+  const txt = norm(t.num + ' ' + t.nom);
+  if (!/^\d/.test(t.num)) { const f = FANTASIA.find(([k]) => txt.includes(k)); return f ? f[1] : null; }
+  const m = t.num.match(/^(\d+)(?:[.,\/](\d+))?/); if (!m) return null;
+  let c = NIVEL[Math.min(12, Math.max(0, parseInt(m[1])))];
+  const r = (m[2] || '').split('').map(Number).filter(n => REFLEJO[n]);
+  if (r[0]) c = mezcla(c, REFLEJO[r[0]], r[1] === r[0] ? 0.55 : 0.4);
+  if (r[1] && r[1] !== r[0]) c = mezcla(c, REFLEJO[r[1]], 0.18);
+  return c;
+}
 try { codigo = localStorage.getItem(GUARDA) || ''; } catch (e) {}
 // carrito: [{ id, tono, unidad, cant }]
 let carrito = [];
@@ -26,6 +56,7 @@ async function cargar() {
     for (const t of rt.data) { const x = partesTono(t.nombre); if (!tonos.has(t.producto_id)) tonos.set(t.producto_id, []); tonos.get(t.producto_id).push(Object.assign(x, { codigo: t.codigo, nombre: t.nombre })); }
     for (const l of tonos.values()) l.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
   }
+  await fotosListas;
   dibujarMarcas(); dibujar(); dibujarBarra();
 }
 
@@ -94,11 +125,12 @@ function dibujar() {
     if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
     const ts = tonosVis.get(p.id) || [];
     if (ts.length) {
-      html += `<article class="prod tint"><div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio · tocá un color para agregarlo</span></div>${precioHtml(p)}` +
+      html += `<article class="prod tint">${fotos[p.descripcion] ? fotoHtml(p) : ''}<div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio · tocá un color para agregarlo</span></div>${precioHtml(p)}` +
         `<ul class="tonos">${ts.map(t => { const n = cantDe(p.id, t.codigo, false);
-          return `<li><button type="button" class="tono${n ? ' en' : ''}" data-add="${p.id}" data-tono="${esc(t.codigo)}" aria-label="Agregar ${esc(t.num + ' ' + t.nom)}"><b>${esc(t.num)}</b> ${esc(t.nom)}${n ? `<span class="n">${n}</span>` : ''}</button></li>`; }).join('')}</ul></article>`;
+          const col = colorTono(t);
+          return `<li><button type="button" class="tono${n ? ' en' : ''}" data-add="${p.id}" data-tono="${esc(t.codigo)}" aria-label="Agregar ${esc(t.num + ' ' + t.nom)}">${col ? `<i class="sw" style="background:${col}"></i>` : ''}<b>${esc(t.num)}</b> ${esc(t.nom)}${n ? `<span class="n">${n}</span>` : ''}</button></li>`; }).join('')}</ul></article>`;
     } else {
-      html += `<article class="prod" data-id="${p.id}"><div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}${botonesHtml(p)}</article>`;
+      html += `<article class="prod" data-id="${p.id}">${fotoHtml(p)}<div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}${botonesHtml(p)}</article>`;
     }
   }
   $('#lista').innerHTML = html;

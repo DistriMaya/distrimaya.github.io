@@ -80,3 +80,14 @@ legend{font-size:14px;color:var(--mute);padding:0 4px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn.grande{width:100%;height:52px;font-size:17px;margin-top:4px}
 .okt{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:22px;color:var(--brown);margin:6px 0}
+
+/* fotos */
+.prod .ft{margin:-12px -14px 2px;aspect-ratio:1;border-radius:14px 14px 0 0;overflow:hidden;background:#fff;border-bottom:1px solid var(--line)}
+.prod .ft img{width:100%;height:100%;object-fit:contain;display:block}
+.prod .ft.vacia{display:grid;place-items:center;background:linear-gradient(135deg,#fff,var(--accs))}
+.prod .ft.vacia span{font-family:Montserrat,system-ui,sans-serif;font-weight:800;color:var(--line);font-size:20px;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:0 12px}
+.prod.tint .ft{float:left;width:120px;margin:0 14px 6px 0;border-radius:12px;border:1px solid var(--line)}
+.prod.tint{display:block}
+.prod.tint .tonos{clear:both}
+.tono .sw{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.15)}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.prod .p{font-size:19px}.prod.tint .ft{width:90px}}
