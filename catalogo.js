@@ -246,13 +246,18 @@ $('#fPedido').addEventListener('submit', async e => {
   const v = id => $(id).value.trim();
   const entrega = document.querySelector('input[name=entrega]:checked')?.value || 'retiro';
   const pedido = {
-    codigo: codigo || null, nombre: v('#pNombre'), telefono: v('#pTel'), entrega,
+    codigo: codigo || null, nombre: v('#pNombre'), apellido: v('#pApellido'), telefono: v('#pTel'), entrega,
+    email: v('#pEmail'), dni: v('#pDni').replace(/\D/g, ''), domicilio: v('#pDomicilio'),
     direccion: v('#pDireccion'), localidad: v('#pLocalidad'), provincia: v('#pProvincia'), cp: v('#pCP'),
     pago: eligePago() ? pagoElegido() : 'MercadoPago', notas: v('#pNotas'),
     items: carrito.map(c => ({ id: c.id, tono: c.tono || null, unidad: !!c.unidad, cantidad: c.cant }))
   };
   if (!cliente && pedido.nombre.length < 2) { $('#errPedido').textContent = 'Escribí tu nombre.'; return; }
+  if (!cliente && pedido.apellido.length < 2) { $('#errPedido').textContent = 'Escribí tu apellido.'; return; }
   if (!cliente && pedido.telefono.replace(/\D/g, '').length < 8) { $('#errPedido').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
+  if (!cliente && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(pedido.email)) { $('#errPedido').textContent = 'Escribí un e-mail válido.'; return; }
+  if (!cliente && !/^\d{7,8}$/.test(pedido.dni)) { $('#errPedido').textContent = 'Escribí tu DNI (7 u 8 números, sin puntos).'; return; }
+  if (!cliente && pedido.domicilio.length < 5) { $('#errPedido').textContent = 'Escribí tu domicilio (el que figura en tu DNI).'; return; }
   if (entrega === 'correo' && (pedido.direccion.length < 4 || pedido.cp.replace(/\D/g, '').length < 4)) { $('#errPedido').textContent = 'Para el envío escribí la dirección y el código postal.'; return; }
   $('#bEnviar').disabled = true; $('#errPedido').textContent = '';
   try {

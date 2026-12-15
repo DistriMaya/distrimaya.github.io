@@ -57,7 +57,11 @@
       <p class="nota" id="cHola" hidden></p>
       <div id="cDatos">
         <label>Nombre<input class="inp" id="pNombre" autocomplete="name" maxlength="80"></label>
+        <label>Apellido<input class="inp" id="pApellido" autocomplete="family-name" maxlength="60"></label>
         <label>WhatsApp (con código de área)<input class="inp" id="pTel" type="tel" autocomplete="tel" inputmode="tel" placeholder="11 2345-6789" maxlength="20"></label>
+        <label>E-mail<input class="inp" id="pEmail" type="email" autocomplete="email" inputmode="email" maxlength="120"></label>
+        <label>DNI (sin puntos)<input class="inp" id="pDni" inputmode="numeric" maxlength="10" placeholder="12345678"></label>
+        <label>Domicilio (el que figura en tu DNI)<input class="inp" id="pDomicilio" autocomplete="street-address" maxlength="150"></label>
       </div>
       <fieldset><legend>¿Cómo lo recibís?</legend>
         <label class="op"><input type="radio" name="entrega" value="retiro" checked> Retiro en el local</label>
@@ -90,6 +94,6 @@
 </dialog>
 
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js?v=9"></script>
+<script src="catalogo.js?v=10"></script>
 </body>
 </html>
