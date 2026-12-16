@@ -336,7 +336,7 @@ $('#fLogin').addEventListener('submit', async e => {
 $('#salir').addEventListener('click', async () => {
   if (cola.length) { toast('Hay ventas sin subir. Esperá a que diga "Todo subido" antes de cerrar sesión.', 4000); return; }
   if (!await preguntar('Cerrar sesión', 'Vas a tener que volver a poner email y contraseña en este equipo.')) return;
-  await sb.auth.signOut(); localStorage.removeItem('maya.cache'); location.reload();
+  await sb.auth.signOut({ scope: 'local' }); localStorage.removeItem('maya.cache'); location.reload();
 });
 
 marcarLista(); render(); estado();
