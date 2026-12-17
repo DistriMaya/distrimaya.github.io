@@ -239,7 +239,8 @@ function dibujarCarrito() {
   const ls = lineas(); const lista = (prods[0] || {}).lista || 3; const dec = lista !== 3;
   if (!ls.length) { $('#cLineas').innerHTML = '<p class="nota">Tu pedido está vacío.</p>'; $('#cTotales').innerHTML = ''; $('#fPedido').hidden = true; return; }
   $('#fPedido').hidden = false;
-  $('#cLineas').innerHTML = ls.map(l => `<div class="lin"><div class="ld"><div>${esc(l.nombre)}</div><div class="u">${plata(l.cent / 100, dec)}${l.nota ? ' · ' + l.nota : ''}</div></div>` +
+  $('#cLineas').innerHTML = ls.map(l => `<div class="lin"><div class="ld"><div><div>${esc(l.nombre)}</div><div class="u">${plata(l.cent / 100, dec)}${l.nota ? ' · ' + l.nota : ''}</div></div>` +
+    `<button type="button" class="quitar" data-quitar="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" aria-label="Quitar ${esc(l.nombre)} del pedido">✕ Quitar</button></div>` +
     `<div class="step"><button type="button" data-mas="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" data-d="-1" aria-label="Uno menos">−</button><span>${l.c.cant}</span>` +
     `<button type="button" data-mas="${l.c.id}" data-tono="${esc(l.c.tono)}" data-unidad="${l.c.unidad ? 1 : 0}" data-d="1" aria-label="Uno más">+</button></div>` +
     `<div class="ls">${plata(l.sub / 100, dec)}</div></div>`).join('');
@@ -277,6 +278,12 @@ async function pedirEfectivo(total) {
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-add]');
   if (a) { sumar(a.dataset.add, a.dataset.tono || '', a.dataset.unidad === '1', 1); return; }
+  const qt = e.target.closest('[data-quitar]');
+  if (qt) {
+    const x = carrito.find(c => claveC(c.id, c.tono, c.unidad) === claveC(Number(qt.dataset.quitar), qt.dataset.tono || '', qt.dataset.unidad === '1'));
+    if (x) sumar(x.id, x.tono, x.unidad, -x.cant);
+    return;
+  }
   const ta = e.target.closest('[data-addt]');
   if (ta) {
     const id = Number(ta.dataset.addt), t = selTono.get(id) || '';
