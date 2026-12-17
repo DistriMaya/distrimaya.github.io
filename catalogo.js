@@ -473,4 +473,25 @@ $('#bCompartir').addEventListener('click', compartirBusqueda);
   }
   mostrarCliente(); cargar();
 })();
+
+// ---------- reseñas de Google (se piden aparte: si fallan, la página anda igual) ----------
+(async () => {
+  try {
+    const K = 'sb_publishable_pRT0J0znU3XcvTlnqW805w_6_8vsggd';
+    const r = await fetch('https://wnuramoensreqywxpwqm.supabase.co/functions/v1/resenas', { headers: { apikey: K, Authorization: 'Bearer ' + K } });
+    const d = await r.json();
+    if (!d || !d.configurado || !d.cantidad) return;
+    const estrellas = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+    $('#rsProm').textContent = Number(d.promedio).toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    $('#rsEst').textContent = estrellas(d.promedio);
+    $('#rsCant').textContent = `· ${d.cantidad} ${d.cantidad === 1 ? 'opinión' : 'opiniones'} en Google`;
+    if (d.link) $('#rsTodas').href = d.link;
+    const lista = (d.resenas || []).filter(x => x.texto);
+    $('#rsLista').innerHTML = lista.map(x =>
+      `<article class="rs"><div class="rs-q">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rs-ini">${esc((x.autor || '?').trim().charAt(0).toUpperCase())}</span>`}` +
+      `<div><div class="rs-n">${esc(x.autor)}</div><div class="rs-m"><span class="rs-est">${estrellas(x.estrellas)}</span> ${esc(x.hace)}</div></div></div>` +
+      `<p class="rs-t">${esc(x.texto)}</p>${x.link ? `<a class="rs-l" href="${esc(x.link)}" target="_blank" rel="noopener">Ver en Google</a>` : ''}</article>`).join('');
+    $('#resenas').hidden = false;
+  } catch (e) {}
+})();
 })();
