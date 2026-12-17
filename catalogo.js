@@ -10,6 +10,7 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const GUARDA = 'maya_codigo', CARRITO = 'maya_carrito';
 let prods = [], tonos = new Map(), marca = '', cliente = null, codigo = '';
 const selTono = new Map();   // color elegido en la lista de cada tintura
+let topIds = [], verTodo = false;   // portada: los más vendidos de cada marca
 // link compartible: ?buscar=protector&marca=La Puissance abre la página con esa búsqueda
 { const u = new URLSearchParams(location.search);
   if (u.get('buscar')) document.getElementById('q').value = u.get('buscar').slice(0, 80);
@@ -72,7 +73,9 @@ const claveC = (id, tono, unidad) => id + '|' + (tono || '') + '|' + (unidad ? 1
 
 async function cargar() {
   $('#info').textContent = 'Cargando productos…';
-  const [{ data, error }, rt] = await Promise.all([sb.rpc('catalogo', { p_codigo: codigo || null }), tonos.size ? { data: null } : sb.rpc('catalogo_tonos')]);
+  const [{ data, error }, rt, rd] = await Promise.all([sb.rpc('catalogo', { p_codigo: codigo || null }), tonos.size ? { data: null } : sb.rpc('catalogo_tonos'),
+    topIds.length ? { data: null } : sb.rpc('destacados', { p_n: 28 })]);
+  if (rd && rd.data) topIds = rd.data.sort((a, b) => a.orden - b.orden).map(x => Number(x.id));
   if (error) { $('#info').textContent = 'No se pudieron cargar los precios. Revisá tu conexión y recargá la página.'; return; }
   prods = data;
   if (marca && !prods.some(p => p.marca === marca)) marca = '';   // marca de un link viejo que ya no existe
@@ -99,7 +102,9 @@ function partesTono(nombre) {
 
 function dibujarMarcas() {
   const ms = [...new Set(prods.map(p => p.marca).filter(Boolean))];
-  $('#marcas').innerHTML = ['<button data-m="" aria-pressed="' + (marca === '') + '">Todas</button>']
+  const top = enPortada();
+  $('#marcas').innerHTML = (topIds.length ? ['<button data-m="*top" aria-pressed="' + top + '">Más vendidos</button>'] : [])
+    .concat(['<button data-m="" aria-pressed="' + (marca === '' && !top) + '">Todas</button>'])
     .concat(ms.map(m => `<button data-m="${esc(m)}" aria-pressed="${m === marca}">${esc(m)}</button>`)).join('');
 }
 
@@ -133,22 +138,31 @@ function botonesHtml(p) {
   return `<div class="btns">${stepper(p, false, 'Agregar')}</div>`;
 }
 
+function enPortada() { return !verTodo && !marca && !$('#q').value.trim() && topIds.length > 0; }
+
 function dibujar() {
   const q = norm($('#q').value).split(/\s+/).filter(Boolean);
   const coinciden = (texto) => q.every(w => norm(texto).includes(w));
   const vis = [], tonosVis = new Map();
-  for (const p of prods) {
+  const top = enPortada();
+  const marcaPressed = document.querySelector('#marcas [data-m="*top"]');
+  if (marcaPressed && (marcaPressed.getAttribute('aria-pressed') === 'true') !== top) dibujarMarcas();
+  const porId = new Map(prods.map(p => [p.id, p]));
+  for (const p of (top ? topIds.map(id => porId.get(id)).filter(Boolean) : prods)) {
     if (marca && p.marca !== marca) continue;
     const ts = tonos.get(p.id) || [];
     if (!q.length || coinciden(p.descripcion + ' ' + p.marca)) { vis.push(p); tonosVis.set(p.id, ts); continue; }
     const t2 = ts.filter(t => coinciden(p.descripcion + ' ' + p.marca + ' ' + t.num + ' ' + t.nom) || coinciden(t.num + ' ' + t.nom));
     if (t2.length) { vis.push(p); tonosVis.set(p.id, t2); }
   }
-  $('#info').textContent = vis.length ? `${vis.length} productos` + (cliente ? '' : ' · precios por unidad para consumidor final') : 'No encontramos productos con esa búsqueda.';
+  $('#info').textContent = top ? 'Los más vendidos de cada marca' + (cliente ? '' : ' · precios por unidad para consumidor final')
+    : vis.length ? `${vis.length} productos` + (cliente ? '' : ' · precios por unidad para consumidor final') : 'No encontramos productos con esa búsqueda.';
   actualizarLink();
   let html = '', ult = null;
   for (const p of vis) {
-    if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
+    if (top) { if (!ult) { html += `<h2 class="marca-t">Más vendidos</h2>`; ult = '*'; } }
+    else if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
+    const mk = top && p.marca ? `<div class="mk">${esc(p.marca)}</div>` : '';
     const ts = tonosVis.get(p.id) || [];
     if (ts.length) {
       // color elegido: se recuerda; si la búsqueda lo dejó afuera, se elige el primero que coincide
@@ -157,7 +171,7 @@ function dibujar() {
       selTono.set(p.id, sel);
       const tSel = ts.find(t => t.codigo === sel), colSel = tSel ? colorTono(tSel) : '';
       const enCarrito = (tonos.get(p.id) || []).map(t => ({ t, n: cantDe(p.id, t.codigo, false) })).filter(x => x.n);
-      html += `<article class="prod tint">${fotos[p.descripcion] ? fotoHtml(p) : ''}<div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio</span></div>${precioHtml(p)}` +
+      html += `<article class="prod tint">${fotos[p.descripcion] ? fotoHtml(p) : ''}${mk}<div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio</span></div>${precioHtml(p)}` +
         `<div class="tsel"><i class="sw" style="background:${colSel || 'transparent'}"></i><select data-tsel="${p.id}" aria-label="Elegí el color">` +
         `<option value="">Elegí el color…</option>` +
         ts.map(t => `<option value="${esc(t.codigo)}"${t.codigo === sel ? ' selected' : ''}>${esc(t.num + '  ' + t.nom)}${cantDe(p.id, t.codigo, false) ? '  (' + cantDe(p.id, t.codigo, false) + ' en el carrito)' : ''}</option>`).join('') +
@@ -165,9 +179,10 @@ function dibujar() {
         (enCarrito.length ? `<p class="tcar">En el carrito: ${enCarrito.map(x => `<b>${esc(x.t.num)}</b> ×${x.n}`).join(' · ')}</p>` : '') +
         `</article>`;
     } else {
-      html += `<article class="prod" data-id="${p.id}">${fotoHtml(p)}<div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}${botonesHtml(p)}</article>`;
+      html += `<article class="prod" data-id="${p.id}">${fotoHtml(p)}${mk}<div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}${botonesHtml(p)}</article>`;
     }
   }
+  if (top) html += `<div class="vertodo"><button type="button" class="btn" id="verTodo">Ver todos los productos (${prods.length})</button></div>`;
   $('#lista').innerHTML = html;
 }
 
@@ -436,7 +451,16 @@ document.addEventListener('change', e => {
   const er = document.querySelector(`[data-terr="${id}"]`); if (er) er.textContent = '';
 });
 
-$('#marcas').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; marca = b.dataset.m; dibujarMarcas(); dibujar(); });
+$('#marcas').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return;
+  if (b.dataset.m === '*top') { marca = ''; verTodo = false; $('#q').value = ''; }
+  else { marca = b.dataset.m; verTodo = b.dataset.m === ''; }
+  dibujarMarcas(); dibujar();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#verTodo')) return;
+  verTodo = true; dibujarMarcas(); dibujar(); scrollTo({ top: 0, behavior: 'smooth' });
+});
 $('#q').addEventListener('input', dibujar);
 $('#bCompartir').addEventListener('click', compartirBusqueda);
 
