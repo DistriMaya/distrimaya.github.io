@@ -10,6 +10,29 @@ const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLow
 const GUARDA = 'maya_codigo', CARRITO = 'maya_carrito';
 let prods = [], tonos = new Map(), marca = '', cliente = null, codigo = '';
 const selTono = new Map();   // color elegido en la lista de cada tintura
+// link compartible: ?buscar=protector&marca=La Puissance abre la página con esa búsqueda
+{ const u = new URLSearchParams(location.search);
+  if (u.get('buscar')) document.getElementById('q').value = u.get('buscar').slice(0, 80);
+  if (u.get('marca')) marca = u.get('marca').slice(0, 60); }
+function actualizarLink() {
+  if (new URLSearchParams(location.search).get('pago')) return;   // vuelta de Mercado Pago: no tocar
+  const u = new URLSearchParams(), q = $('#q').value.trim();
+  if (q) u.set('buscar', q);
+  if (marca) u.set('marca', marca);
+  const nuevo = location.pathname + (u.toString() ? '?' + u.toString() : '');
+  if (nuevo !== location.pathname + location.search) history.replaceState(null, '', nuevo);
+  $('#bCompartir').hidden = !(q || marca);
+}
+async function compartirBusqueda() {
+  const b = $('#bCompartir'), url = location.href, q = $('#q').value.trim();
+  const texto = 'Mirá ' + (q ? '"' + q + '"' : marca) + ' en Distribuidora Maya';
+  try {
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'Distribuidora Maya', text: texto, url }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); b.textContent = '¡Link copiado! Pegalo en WhatsApp'; }
+  catch (e) { prompt('Copiá este link:', url); }
+  setTimeout(() => { b.textContent = 'Compartir esta búsqueda'; }, 2500);
+}
 // fotos: índice { descripción: ruta } que arma la app de administración
 const FOTOS = 'https://wnuramoensreqywxpwqm.supabase.co/storage/v1/object/public/fotos/';
 let fotos = {};
@@ -52,6 +75,7 @@ async function cargar() {
   const [{ data, error }, rt] = await Promise.all([sb.rpc('catalogo', { p_codigo: codigo || null }), tonos.size ? { data: null } : sb.rpc('catalogo_tonos')]);
   if (error) { $('#info').textContent = 'No se pudieron cargar los precios. Revisá tu conexión y recargá la página.'; return; }
   prods = data;
+  if (marca && !prods.some(p => p.marca === marca)) marca = '';   // marca de un link viejo que ya no existe
   if (rt.data) {
     tonos = new Map();
     for (const t of rt.data) { const x = partesTono(t.nombre); if (!tonos.has(t.producto_id)) tonos.set(t.producto_id, []); tonos.get(t.producto_id).push(Object.assign(x, { codigo: t.codigo, nombre: t.nombre })); }
@@ -121,6 +145,7 @@ function dibujar() {
     if (t2.length) { vis.push(p); tonosVis.set(p.id, t2); }
   }
   $('#info').textContent = vis.length ? `${vis.length} productos` + (cliente ? '' : ' · precios por unidad para consumidor final') : 'No encontramos productos con esa búsqueda.';
+  actualizarLink();
   let html = '', ult = null;
   for (const p of vis) {
     if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
@@ -413,6 +438,7 @@ document.addEventListener('change', e => {
 
 $('#marcas').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; marca = b.dataset.m; dibujarMarcas(); dibujar(); });
 $('#q').addEventListener('input', dibujar);
+$('#bCompartir').addEventListener('click', compartirBusqueda);
 
 (async () => {
   if (codigo) {
