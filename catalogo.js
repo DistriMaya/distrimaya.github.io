@@ -196,6 +196,8 @@ function mostrarCliente() {
   } else {
     b.textContent = 'Acceso clientes'; b.classList.remove('dentro'); c.hidden = true;
   }
+  // el 10% en efectivo es de la lista 3 (consumidor final): los clientes de lista 1 y 2 tienen otro descuento
+  $('#promo').hidden = !!(cliente && Number(cliente.lista) !== 3);
 }
 
 async function entrarCon(cod) {
