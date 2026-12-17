@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="admin/img/icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="catalogo.css?v=23">
+<link rel="stylesheet" href="catalogo.css?v=24">
 </head>
 <body>
 <header>
@@ -38,19 +38,18 @@
   <div class="infofila"><p class="info" id="info">Cargando productos…</p><button type="button" class="compartir" id="bCompartir" hidden>Compartir esta búsqueda</button></div>
   <div class="grid" id="lista"></div>
 </main>
-<section class="resenas" id="resenas" hidden aria-label="Reseñas de clientes en Google">
+<section class="resenas" id="resenas" aria-label="Opiniones y ubicación en Google">
   <div class="rs-cab">
     <div>
       <h2>Lo que dicen nuestros clientes</h2>
-      <p class="rs-prom"><b id="rsProm"></b> <span class="rs-est" id="rsEst"></span> <span id="rsCant"></span></p>
+      <p class="rs-prom">Mirá nuestras estrellas y opiniones en Google, y cómo llegar al local.</p>
     </div>
     <div class="rs-bot">
       <a class="btn" href="https://g.page/r/CWjiDB66aOqxEAE/review" target="_blank" rel="noopener">Dejar mi reseña</a>
-      <a class="rs-todas" id="rsTodas" href="https://g.page/r/CWjiDB66aOqxEAE" target="_blank" rel="noopener">Ver todas en Google</a>
+      <a class="rs-todas" href="https://g.page/r/CWjiDB66aOqxEAE" target="_blank" rel="noopener">Ver opiniones en Google</a>
     </div>
   </div>
-  <div class="rs-lista" id="rsLista"></div>
-  <p class="rs-fuente">Reseñas publicadas en Google</p>
+  <div class="rs-mapa"><iframe title="Distribuidora Maya en Google Maps" src="https://www.google.com/maps?q=Distribuidora+Maya,+Alcorta+687,+Paso+del+Rey,+Buenos+Aires&amp;hl=es&amp;z=16&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
 </section>
 <section class="infos" aria-label="Información del negocio">
   <div class="infoc">
@@ -145,6 +144,6 @@
 </dialog>
 
 <script src="admin/lib/supabase.js"></script>
-<script src="catalogo.js?v=17"></script>
+<script src="catalogo.js?v=18"></script>
 </body>
 </html>
