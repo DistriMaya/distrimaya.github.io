@@ -121,7 +121,8 @@ legend{font-size:14px;color:var(--mute);padding:0 4px}
 @media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.prod .p{font-size:19px}.prod.tint{grid-column:1/-1}.prod.tint .ft{aspect-ratio:2/1}}
 .prod .mk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:-4px}
 .vertodo{grid-column:1/-1;text-align:center;margin:14px 0 4px}
-@media (max-width:1100px){.datos .hor{display:none}}
+@media (max-width:1100px){.datos .hor{display:none}.datos .igt{display:none}}
+.acceso{white-space:nowrap}
 .infos{max-width:1100px;margin:30px auto 0;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .infoc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
 .infoc .ic{width:40px;height:40px;border-radius:12px;background:var(--accs);display:grid;place-items:center;margin-bottom:8px}
