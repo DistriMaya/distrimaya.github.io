@@ -11,6 +11,10 @@ const GUARDA = 'maya_codigo', CARRITO = 'maya_carrito';
 let prods = [], tonos = new Map(), marca = '', cliente = null, codigo = '';
 const selTono = new Map();   // color elegido en la lista de cada tintura
 let topIds = [], verTodo = false;   // portada: los más vendidos de cada marca
+// palabras extra para la búsqueda: buscando cualquiera de estas aparece toda la línea de esa marca
+const PALABRAS_MARCA = {
+  'The Real Brazilian': 'alisado alisados alisar alisante',
+};
 // link compartible: ?buscar=protector&marca=La Puissance abre la página con esa búsqueda
 { const u = new URLSearchParams(location.search);
   if (u.get('buscar')) document.getElementById('q').value = u.get('buscar').slice(0, 80);
@@ -151,7 +155,7 @@ function dibujar() {
   for (const p of (top ? topIds.map(id => porId.get(id)).filter(Boolean) : prods)) {
     if (marca && p.marca !== marca) continue;
     const ts = tonos.get(p.id) || [];
-    if (!q.length || coinciden(p.descripcion + ' ' + p.marca)) { vis.push(p); tonosVis.set(p.id, ts); continue; }
+    if (!q.length || coinciden(p.descripcion + ' ' + p.marca + ' ' + (PALABRAS_MARCA[p.marca] || ''))) { vis.push(p); tonosVis.set(p.id, ts); continue; }
     const t2 = ts.filter(t => coinciden(p.descripcion + ' ' + p.marca + ' ' + t.num + ' ' + t.nom) || coinciden(t.num + ' ' + t.nom));
     if (t2.length) { vis.push(p); tonosVis.set(p.id, t2); }
   }
