@@ -9,6 +9,7 @@ const plata = (n, dec) => '$ ' + Number(n).toLocaleString('es-AR', { minimumFrac
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const GUARDA = 'maya_codigo', CARRITO = 'maya_carrito';
 let prods = [], tonos = new Map(), marca = '', cliente = null, codigo = '';
+const selTono = new Map();   // color elegido en la lista de cada tintura
 // fotos: índice { descripción: ruta } que arma la app de administración
 const FOTOS = 'https://wnuramoensreqywxpwqm.supabase.co/storage/v1/object/public/fotos/';
 let fotos = {};
@@ -125,10 +126,19 @@ function dibujar() {
     if (!marca && p.marca !== ult) { html += `<h2 class="marca-t">${esc(p.marca || 'Otros')}</h2>`; ult = p.marca; }
     const ts = tonosVis.get(p.id) || [];
     if (ts.length) {
-      html += `<article class="prod tint">${fotos[p.descripcion] ? fotoHtml(p) : ''}<div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio · tocá un color para agregarlo</span></div>${precioHtml(p)}` +
-        `<ul class="tonos">${ts.map(t => { const n = cantDe(p.id, t.codigo, false);
-          const col = colorTono(t);
-          return `<li><button type="button" class="tono${n ? ' en' : ''}" data-add="${p.id}" data-tono="${esc(t.codigo)}" aria-label="Agregar ${esc(t.num + ' ' + t.nom)}">${col ? `<i class="sw" style="background:${col}"></i>` : ''}<b>${esc(t.num)}</b> ${esc(t.nom)}${n ? `<span class="n">${n}</span>` : ''}</button></li>`; }).join('')}</ul></article>`;
+      // color elegido: se recuerda; si la búsqueda lo dejó afuera, se elige el primero que coincide
+      let sel = selTono.get(p.id) || '';
+      if (!ts.some(t => t.codigo === sel)) sel = q.length ? ts[0].codigo : '';
+      selTono.set(p.id, sel);
+      const tSel = ts.find(t => t.codigo === sel), colSel = tSel ? colorTono(tSel) : '';
+      const enCarrito = (tonos.get(p.id) || []).map(t => ({ t, n: cantDe(p.id, t.codigo, false) })).filter(x => x.n);
+      html += `<article class="prod tint">${fotos[p.descripcion] ? fotoHtml(p) : ''}<div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio</span></div>${precioHtml(p)}` +
+        `<div class="tsel"><i class="sw" style="background:${colSel || 'transparent'}"></i><select data-tsel="${p.id}" aria-label="Elegí el color">` +
+        `<option value="">Elegí el color…</option>` +
+        ts.map(t => `<option value="${esc(t.codigo)}"${t.codigo === sel ? ' selected' : ''}>${esc(t.num + '  ' + t.nom)}${cantDe(p.id, t.codigo, false) ? '  (' + cantDe(p.id, t.codigo, false) + ' en el carrito)' : ''}</option>`).join('') +
+        `</select></div><button type="button" class="btn tadd" data-addt="${p.id}">Agregar</button><p class="terr" data-terr="${p.id}"></p>` +
+        (enCarrito.length ? `<p class="tcar">En el carrito: ${enCarrito.map(x => `<b>${esc(x.t.num)}</b> ×${x.n}`).join(' · ')}</p>` : '') +
+        `</article>`;
     } else {
       html += `<article class="prod" data-id="${p.id}">${fotoHtml(p)}<div class="d">${esc(p.descripcion)}</div>${precioHtml(p)}${botonesHtml(p)}</article>`;
     }
@@ -267,6 +277,12 @@ async function pedirEfectivo(total) {
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-add]');
   if (a) { sumar(a.dataset.add, a.dataset.tono || '', a.dataset.unidad === '1', 1); return; }
+  const ta = e.target.closest('[data-addt]');
+  if (ta) {
+    const id = Number(ta.dataset.addt), t = selTono.get(id) || '';
+    if (!t) { const er = document.querySelector(`[data-terr="${id}"]`); if (er) er.textContent = 'Elegí un color de la lista.'; return; }
+    sumar(id, t, false, 1); return;
+  }
   const m = e.target.closest('[data-mas]');
   if (m) sumar(m.dataset.mas, m.dataset.tono || '', m.dataset.unidad === '1', Number(m.dataset.d));
 });
@@ -376,6 +392,17 @@ function mostrarPago(id, estado, numero) {
   } catch (e) {}
   mostrarPago(id, estado, numero);
 })();
+
+// lista de colores de las tinturas
+document.addEventListener('change', e => {
+  const s = e.target.closest('[data-tsel]');
+  if (!s) return;
+  const id = Number(s.dataset.tsel);
+  selTono.set(id, s.value);
+  const t = (tonos.get(id) || []).find(x => x.codigo === s.value);
+  const sw = s.parentElement.querySelector('.sw'); if (sw) sw.style.background = (t && colorTono(t)) || 'transparent';
+  const er = document.querySelector(`[data-terr="${id}"]`); if (er) er.textContent = '';
+});
 
 $('#marcas').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; marca = b.dataset.m; dibujarMarcas(); dibujar(); });
 $('#q').addEventListener('input', dibujar);
