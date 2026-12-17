@@ -159,8 +159,12 @@ function dibujar() {
     const t2 = ts.filter(t => coinciden(p.descripcion + ' ' + p.marca + ' ' + t.num + ' ' + t.nom) || coinciden(t.num + ' ' + t.nom));
     if (t2.length) { vis.push(p); tonosVis.set(p.id, t2); }
   }
-  $('#info').textContent = top ? 'Los más vendidos de cada marca' + (cliente ? '' : ' · precios por unidad para consumidor final')
-    : vis.length ? `${vis.length} productos` + (cliente ? '' : ' · precios por unidad para consumidor final') : 'No encontramos productos con esa búsqueda.';
+  const txt = $('#q').value.trim(), cf = cliente ? '' : ' · precios por unidad para consumidor final';
+  const enTodas = `<button type="button" class="entodas" id="bEnTodas">Buscar “${esc(txt)}” en todas las marcas</button>`;
+  if (top) $('#info').textContent = 'Los más vendidos de cada marca' + cf;
+  else if (txt && marca && !vis.length) $('#info').innerHTML = `No hay “<b>${esc(txt)}</b>” en ${esc(marca)}. ${enTodas}`;
+  else if (txt && marca) $('#info').innerHTML = `Buscando “<b>${esc(txt)}</b>” en ${esc(marca)}: ${vis.length} ${vis.length === 1 ? 'producto' : 'productos'}. ${enTodas}`;
+  else $('#info').textContent = vis.length ? `${vis.length} ${vis.length === 1 ? 'producto' : 'productos'}` + cf : 'No encontramos productos con esa búsqueda.';
   actualizarLink();
   let html = '', ult = null;
   for (const p of vis) {
@@ -460,8 +464,12 @@ document.addEventListener('change', e => {
 $('#marcas').addEventListener('click', e => {
   const b = e.target.closest('button[data-m]'); if (!b) return;
   if (b.dataset.m === '*top') { marca = ''; verTodo = false; $('#q').value = ''; }
-  else { marca = b.dataset.m; verTodo = b.dataset.m === ''; }
+  else { marca = b.dataset.m; verTodo = b.dataset.m === ''; $('#q').value = ''; }   // al elegir una marca se limpia el buscador
   dibujarMarcas(); dibujar();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#bEnTodas')) return;
+  marca = ''; verTodo = true; dibujarMarcas(); dibujar();
 });
 document.addEventListener('click', e => {
   if (!e.target.closest('#verTodo')) return;
