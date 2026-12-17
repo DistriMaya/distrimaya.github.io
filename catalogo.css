@@ -10,7 +10,7 @@ header{background:var(--brown);color:#fff;padding:10px 14px;padding-top:calc(10p
 .logo{display:flex;align-items:center;flex:none}
 .logo img{height:46px;display:block}
 .datos{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto;font-size:14px}
-.datos a{color:#f6ece0;text-decoration:none;display:inline-flex;align-items:center;gap:6px;opacity:.92}
+.datos a,.datos .hor{color:#f6ece0;text-decoration:none;display:inline-flex;align-items:center;gap:6px;opacity:.92}
 .datos a:hover{opacity:1;text-decoration:underline}
 .datos svg{width:17px;height:17px;fill:#e9a46c;flex:none}
 .top .acceso{margin-left:18px}
@@ -22,6 +22,9 @@ header{background:var(--brown);color:#fff;padding:10px 14px;padding-top:calc(10p
   .top{flex-wrap:wrap}
   .logo img{height:38px}
   .datos{order:3;width:100%;margin:2px 0 0;justify-content:space-between;font-size:13px}
+  .datos .hor{display:none}
+  .datos .igt{display:none}
+  .datos svg{width:19px;height:19px}
   .top .acceso{margin-left:auto;height:36px;padding:0 13px}
   .promo{font-size:14px;padding:8px 12px;gap:10px;flex-wrap:nowrap;justify-content:flex-start;text-align:left}
 }
@@ -118,3 +121,15 @@ legend{font-size:14px;color:var(--mute);padding:0 4px}
 @media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.prod .p{font-size:19px}.prod.tint{grid-column:1/-1}.prod.tint .ft{aspect-ratio:2/1}}
 .prod .mk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);margin-bottom:-4px}
 .vertodo{grid-column:1/-1;text-align:center;margin:14px 0 4px}
+@media (max-width:1100px){.datos .hor{display:none}}
+.infos{max-width:1100px;margin:30px auto 0;padding:0 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.infoc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
+.infoc .ic{width:40px;height:40px;border-radius:12px;background:var(--accs);display:grid;place-items:center;margin-bottom:8px}
+.infoc .ic svg{width:22px;height:22px;fill:var(--acc)}
+.infoc h3{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:16px;color:var(--brown);margin:0 0 6px}
+.infoc p{margin:0 0 6px;font-size:14px;line-height:1.5}
+.infoc .chico{color:var(--mute);font-size:13px}
+.infoc a{color:var(--acc);font-weight:600}
+.infoc .lnk{display:inline-block;margin-top:2px;border:1px solid var(--acc);border-radius:20px;padding:6px 14px;text-decoration:none}
+.infoc .lnk:hover{background:var(--accs)}
+footer a{color:inherit}
