@@ -163,3 +163,5 @@ dialog.fotos[open]{display:flex}
 
 /* hasta confirmar la sesión no se ve nada */
 body.cargando #app{visibility:hidden}
+.rsdia{margin-bottom:10px}
+.rstxt{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5;margin:12px 0 0;background:#fbf7f2;border-radius:10px;padding:12px}
