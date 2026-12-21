@@ -91,6 +91,14 @@
     <input class="inp" id="avClave" autocomplete="off" placeholder="Clave que te mandó CallMeBot" style="margin-top:8px">
     <button class="btn" id="avGuardar" type="button" style="margin-top:8px;width:100%">Guardar</button>
     <p class="nota" id="avMsg"></p></div>
+  <div class="caja"><h2>Resumen diario (solo para mí)</h2>
+    <p class="nota" id="rsEstado">—</p>
+    <p class="nota">Te llega a <b>tu celular personal</b> al cierre: lunes a viernes 18:30 y sábados 15:30 (ventas, formas de pago, listas y ganancia aproximada). Activá CallMeBot <b>desde tu celular</b> igual que arriba: te da otra clave, distinta a la del negocio.</p>
+    <input class="inp" id="rsTel" type="tel" placeholder="Tu WhatsApp personal, ej: 11 2345-6789" style="margin-top:8px">
+    <input class="inp" id="rsClave" autocomplete="off" placeholder="Clave que te mandó CallMeBot a tu celular" style="margin-top:8px">
+    <button class="btn" id="rsGuardar" type="button" style="margin-top:8px;width:100%">Guardar</button>
+    <button class="btn" id="rsProbar" type="button" style="margin-top:8px;width:100%;background:#fff;color:#b8571f;border:1px solid #b8571f">Mandarme el resumen de hoy ahora</button>
+    <p class="nota" id="rsMsg"></p></div>
   <div class="caja"><h2>Fotos de productos</h2>
     <p id="foCuenta">—</p>
     <p class="nota">Sacale foto a cada producto con el celular: la app le saca el fondo y la deja sobre blanco, igual que las demás.</p>
@@ -138,7 +146,7 @@
 <script src="ventas.js"></script>
 <script src="programa.js"></script>
 <script src="listas.js"></script>
-<script src="aviso.js"></script>
+<script src="aviso.js?v=2"></script>
 <script src="fotos.js"></script>
 </body>
 </html>
