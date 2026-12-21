@@ -170,3 +170,13 @@ body.cargando #app{visibility:hidden}
 .rsrap button[aria-pressed=true]{background:#3b2a22;color:#fff;border-color:#3b2a22}
 .rsfechas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rsfechas label{font-size:13px;color:#7a6a5e;display:flex;flex-direction:column;gap:4px}
+
+.lprev h3{font-size:15px;margin:14px 0 6px}
+.lptab{max-height:340px;overflow:auto;border:1px solid #e6ddd3;border-radius:8px}
+.lptab table{width:100%;border-collapse:collapse;font-size:13px}
+.lptab th{position:sticky;top:0;background:#f6efe7;text-align:left;padding:6px}
+.lptab td{padding:6px;border-top:1px solid #f0e8df;vertical-align:top}
+.lptab td:nth-child(n+2){white-space:nowrap}
+.lptab .inp{padding:4px 6px;font-size:13px;min-width:0;width:100%}
+.lptab .lpu{width:56px}
+.lptab .sube{color:#b3261e}.lptab .baja{color:#1e7b34}
