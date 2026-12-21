@@ -159,3 +159,6 @@ footer a{color:inherit}
 @media (max-width:600px){.rs-mapa{height:320px}}
 .entodas{border:0;background:none;color:var(--acc);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
 .info b{color:var(--brown)}
+
+.prod .efl{font-size:13.5px;color:#1e7b34;font-weight:600;margin-top:2px}
+.prod .efl b{font-weight:800}

@@ -123,7 +123,10 @@ function dibujarMarcas() {
 function precioHtml(p) {
   const dec = p.lista !== 3;
   if (p.lista === 3) {
-    return `<div class="pr"><span class="p">${plata(p.precio)}</span>${p.unidades > 1 ? '<span class="u">por unidad</span>' : ''}</div>`;
+    // más de $10.000: precio en efectivo en el local (-10%, redondeado hacia arriba a $100), igual que los carteles
+    const v = Math.round(Number(p.precio)), ef = v > 10000 ? Math.min(v, Math.ceil(v * 9 / 1000) * 100) : 0;
+    return `<div class="pr"><span class="p">${plata(p.precio)}</span>${p.unidades > 1 ? '<span class="u">por unidad</span>' : ''}</div>` +
+           (ef ? `<div class="efl">En efectivo en el local <b>${plata(ef)}</b></div>` : '');
   }
   if (p.unidades > 1 && p.precio_unidad != null) {
     return `<div class="pr"><span class="u">Caja x${p.unidades}</span><span class="p">${plata(p.precio, dec)}</span></div>` +
