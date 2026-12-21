@@ -62,7 +62,14 @@
     <input class="inp" id="vtBus" type="search" placeholder="Cliente o número" aria-label="Buscar">
   </div>
   <div class="caja rsdia">
-    <button class="btn" id="rsVer" type="button" style="width:100%">Resumen y ganancia del día</button>
+    <h2 style="margin-top:0">Resumen y ganancia</h2>
+    <div class="rsrap" id="rsRap">
+      <button type="button" data-r="hoy">Hoy</button><button type="button" data-r="ayer">Ayer</button>
+      <button type="button" data-r="semana">Esta semana</button><button type="button" data-r="semanaant">Semana pasada</button>
+      <button type="button" data-r="mes">Este mes</button><button type="button" data-r="mesant">Mes pasado</button>
+    </div>
+    <div class="rsfechas"><label>Desde<input class="inp" id="rsDesde" type="date"></label><label>Hasta<input class="inp" id="rsHasta" type="date"></label></div>
+    <button class="btn" id="rsVer" type="button" style="width:100%">Ver resumen</button>
     <pre class="rstxt" id="rsTxt" hidden></pre>
   </div>
   <div class="vtres" id="vtRes"></div>
@@ -151,7 +158,7 @@
 <script src="programa.js"></script>
 <script src="listas.js"></script>
 <script src="aviso.js?v=2"></script>
-<script src="resumen.js?v=1"></script>
+<script src="resumen.js?v=2"></script>
 <script src="fotos.js"></script>
 </body>
 </html>

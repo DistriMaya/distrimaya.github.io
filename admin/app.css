@@ -165,3 +165,8 @@ dialog.fotos[open]{display:flex}
 body.cargando #app{visibility:hidden}
 .rsdia{margin-bottom:10px}
 .rstxt{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5;margin:12px 0 0;background:#fbf7f2;border-radius:10px;padding:12px}
+.rsrap{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.rsrap button{border:1px solid #ddd0c2;background:#fff;border-radius:18px;height:34px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
+.rsrap button[aria-pressed=true]{background:#3b2a22;color:#fff;border-color:#3b2a22}
+.rsfechas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.rsfechas label{font-size:13px;color:#7a6a5e;display:flex;flex-direction:column;gap:4px}
