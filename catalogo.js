@@ -95,7 +95,7 @@ async function cargar() {
 // "Tintura 7.11 Rubio ceniza intenso" -> { num: '7.11', nom: 'Rubio ceniza intenso', k: orden }
 function partesTono(nombre) {
   let d = String(nombre || '').trim();
-  for (const pre of ['Tintura ', 'Non Ammonia ', 'Fantasía ', 'Fantasia ']) if (d.toLowerCase().startsWith(pre.toLowerCase())) d = d.slice(pre.length).trim();
+  for (const pre of ['Tintura ', 'Coloracion ', 'Coloración ', 'Non Ammonia ', 'Fantasía ', 'Fantasia ']) if (d.toLowerCase().startsWith(pre.toLowerCase())) d = d.slice(pre.length).trim();
   const m = d.match(/^(\d+)([.,\/][^\s]*|[A-Za-z+][^\s]*)?\s*(.*)$/);
   if (!m) return { num: '', nom: d, k: '9|' + d.toLowerCase() };
   const base = m[1], suf = (m[2] || ''), resto = m[3] || '';
