@@ -114,6 +114,16 @@
     <p id="foCuenta">—</p>
     <p class="nota">Sacale foto a cada producto con el celular: la app le saca el fondo y la deja sobre blanco, igual que las demás.</p>
     <button class="btn" id="foAbrir" type="button">Sacar fotos</button></div>
+  <div class="caja"><h2>Stock</h2>
+    <p class="nota">Se cuenta en <b>unidades</b> (una caja de 12 son 12) y las tinturas <b>por color</b>. Cada venta del Facturador lo descuenta sola; si anulás una venta, vuelve.</p>
+    <button class="btn" id="stBajar" type="button">1. Bajar planilla de stock</button>
+    <p class="nota" style="margin-top:8px">Completá las columnas amarillas: <b>CONTADO HOY</b> si contaste (reemplaza lo que había), o <b>ENTRÓ</b> con la mercadería que llegó (se suma). <b>Mínimo</b>: cuánto querés tener como mínimo para que te avise. Lo que dejes vacío no cambia.</p>
+    <p style="margin-top:8px"><b>2. Subir la planilla completada</b></p>
+    <input type="file" id="stSubir" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="inp" style="padding-top:10px">
+    <div id="stRev" class="lprev" hidden></div>
+    <button class="btn2" id="stFaltantes" type="button" style="margin-top:12px;width:100%">Ver lo que falta reponer</button>
+    <div id="stFalt" class="lprev" hidden></div>
+    <p class="nota" id="stMsg"></p></div>
   <div class="caja"><h2>Listas de precios</h2>
     <p class="nota">Tocá una para bajarla.</p>
     <div id="lnArch"><p class="nota">—</p></div>
@@ -163,6 +173,7 @@
 <script src="listas.js?v=2"></script>
 <script src="aviso.js?v=2"></script>
 <script src="resumen.js?v=2"></script>
+<script src="stock.js?v=1"></script>
 <script src="fotos.js"></script>
 </body>
 </html>

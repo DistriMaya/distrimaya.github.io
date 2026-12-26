@@ -93,7 +93,7 @@ async function cargar() {
   if (marca && !prods.some(p => p.marca === marca)) marca = '';   // marca de un link viejo que ya no existe
   if (rt.data) {
     tonos = new Map();
-    for (const t of rt.data) { const x = partesTono(t.nombre); if (!tonos.has(t.producto_id)) tonos.set(t.producto_id, []); tonos.get(t.producto_id).push(Object.assign(x, { codigo: t.codigo, nombre: t.nombre })); }
+    for (const t of rt.data) { const x = partesTono(t.nombre); if (!tonos.has(t.producto_id)) tonos.set(t.producto_id, []); tonos.get(t.producto_id).push(Object.assign(x, { codigo: t.codigo, nombre: t.nombre, sin: !!t.sin_stock })); }
     for (const l of tonos.values()) l.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : 0);
   }
   await fotosListas;
@@ -149,6 +149,7 @@ function stepper(p, unidad, etiqueta) {
 }
 
 function botonesHtml(p) {
+  if (p.sin_stock) return '<div class="sinst">Sin stock</div>';
   if (p.lista !== 3 && p.unidades > 1) return `<div class="btns">${stepper(p, false, 'Agregar caja')}${stepper(p, true, 'Agregar unidad')}</div>`;
   return `<div class="btns">${stepper(p, false, 'Agregar')}</div>`;
 }
@@ -193,7 +194,7 @@ function dibujar() {
       html += `<article class="prod tint">${fotos[p.descripcion] ? fotoHtml(p) : ''}${mk}<div class="d">${esc(p.descripcion)} <span class="u">· ${ts.length} ${ts.length === 1 ? 'color' : 'colores'}, mismo precio</span></div>${precioHtml(p)}` +
         `<div class="tsel"><i class="sw" style="background:${colSel || 'transparent'}"></i><select data-tsel="${p.id}" aria-label="Elegí el color">` +
         `<option value="">Elegí el color…</option>` +
-        ts.map(t => `<option value="${esc(t.codigo)}"${t.codigo === sel ? ' selected' : ''}>${esc(t.num + '  ' + t.nom)}${cantDe(p.id, t.codigo, false) ? '  (' + cantDe(p.id, t.codigo, false) + ' en el carrito)' : ''}</option>`).join('') +
+        ts.map(t => `<option value="${esc(t.codigo)}"${t.codigo === sel ? ' selected' : ''}${t.sin ? ' disabled' : ''}>${esc(t.num + '  ' + t.nom)}${t.sin ? '  (sin stock)' : ''}${cantDe(p.id, t.codigo, false) ? '  (' + cantDe(p.id, t.codigo, false) + ' en el carrito)' : ''}</option>`).join('') +
         `</select></div><button type="button" class="btn tadd" data-addt="${p.id}">Agregar</button><p class="terr" data-terr="${p.id}"></p>` +
         (enCarrito.length ? `<p class="tcar">En el carrito: ${enCarrito.map(x => `<b>${esc(x.t.num)}</b> ×${x.n}`).join(' · ')}</p>` : '') +
         `</article>`;
@@ -256,6 +257,10 @@ $('#fAcceso').addEventListener('submit', async e => {
 function sumar(id, tono, unidad, d) {
   id = Number(id); const k = claveC(id, tono, unidad);
   let x = carrito.find(c => claveC(c.id, c.tono, c.unidad) === k);
+  if (d > 0) {   // sin stock: no se puede sumar
+    const p = prods.find(z => z.id === id);
+    if ((p && p.sin_stock && !tono) || (tono && (tonos.get(id) || []).some(z => z.codigo === tono && z.sin))) return;
+  }
   if (!x) { if (d <= 0) return; x = { id, tono: tono || '', unidad: !!unidad, cant: 0 }; carrito.push(x); }
   x.cant = Math.max(0, Math.min(999, x.cant + d));
   carrito = carrito.filter(c => c.cant > 0);
@@ -349,6 +354,7 @@ document.addEventListener('click', e => {
   if (ta) {
     const id = Number(ta.dataset.addt), t = selTono.get(id) || '';
     if (!t) { const er = document.querySelector(`[data-terr="${id}"]`); if (er) er.textContent = 'Elegí un color de la lista.'; return; }
+    if ((tonos.get(id) || []).some(x => x.codigo === t && x.sin)) { const er = document.querySelector(`[data-terr="${id}"]`); if (er) er.textContent = 'Ese color está sin stock.'; return; }
     sumar(id, t, false, 1); return;
   }
   const m = e.target.closest('[data-mas]');
