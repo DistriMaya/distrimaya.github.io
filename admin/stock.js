@@ -13,7 +13,8 @@ async function jszip() {
 async function estado() {
   const { data, error } = await sb.rpc('stock_estado');
   if (error) throw error;
-  return data.map(r => ({ ...r, key: r.tipo + ':' + r.clave, base: num(r.base), actual: num(r.actual), minimo: num(r.minimo) }));
+  // productos: el código de la planilla es p:<id>; los colores: t:<código>
+  return data.map(r => ({ ...r, key: r.tipo === 'p' ? 'p:' + r.prod_id : 't:' + r.clave, base: num(r.base), actual: num(r.actual), minimo: num(r.minimo) }));
 }
 const ordenar = l => l.slice().sort((a, b) => a.marca.localeCompare(b.marca, 'es') || 0);
 
@@ -102,10 +103,13 @@ const numCelda = v => {
 async function revisar(buf) {
   const filas = await leerPlanilla(buf);
   if (!filas.length) throw new Error('no encontré productos. Usá la planilla que baja este botón (la columna A tiene el código).');
-  const est = new Map((await estado()).map(x => [x.key, x]));
+  const lista = await estado();
+  const est = new Map(lista.map(x => [x.key, x]));
+  const porDesc = new Map(lista.filter(x => x.tipo === 'p').map(x => [String(x.descripcion).trim().toLowerCase(), x]));
   const cambios = [], malos = [], noEsta = [];
   for (const c of filas) {
-    const x = est.get(c.A.trim());
+    const k = c.A.trim();   // si el Facturador volvió a cargar los productos cambian los números: se busca por la descripción
+    const x = est.get(k) || (k.startsWith('p:') ? porDesc.get(String(c.C || '').trim().toLowerCase()) : null);
     if (!x) { noEsta.push(c.C || c.A); continue; }
     const cont = numCelda(c.F), entra = numCelda(c.G), mn = numCelda(c.H);
     if ([cont, entra, mn].some(v => Number.isNaN(v) || (v != null && v < 0))) { malos.push(x.descripcion); continue; }
