@@ -317,6 +317,9 @@ function dibujarCarrito() {
   $('#cTotales').innerHTML = `<div class="tf${efe ? '' : ' ef'}"><span>Total</span><b>${plata(tot / 100, true)}</b></div>` +
     (efe ? `<div class="tf ef"><span>Pagando en efectivo</span><b id="totEf">…</b></div>` : '') +
     (envio ? '<div class="tf"><span>Envío por Correo Argentino</span><span>a cotizar</span></div>' : '');
+  const fm = faltaMinimo(tot);
+  if (fm) $('#cTotales').innerHTML += `<div class="minimo">El pedido mínimo es de ${plata(fm.min, false)}. Te faltan <b>${plata(fm.falta, true)}</b> para poder enviarlo.</div>`;
+  $('#bEnviar').disabled = !!fm;
   $('#cPagoMP').hidden = elige; $('#cPagoCli').hidden = !elige;
   $('#bEnviar').textContent = elige ? 'Enviar pedido' : 'Ir a pagar';
   if (efe && tot > 0) pedirEfectivo(tot / 100);
@@ -326,6 +329,12 @@ function dibujarCarrito() {
   $('#cDir').hidden = !envio;
 }
 
+// pedido mínimo de los clientes con código (la base de datos también lo controla al enviar)
+const MINIMO = { 1: 300000, 2: 150000 };
+function faltaMinimo(totCent) {
+  const min = cliente ? (MINIMO[Number(cliente.lista)] || 0) : 0;
+  return min > 0 && totCent < min * 100 ? { min, falta: min - totCent / 100 } : null;
+}
 // efectivo o transferencia: solo clientes con código de lista 1 o 2; el resto paga con Mercado Pago
 function eligePago() { return !!cliente && Number(cliente.lista) !== 3; }
 function pagoElegido() { return document.querySelector('input[name=pago]:checked')?.value || 'Efectivo'; }
@@ -374,6 +383,8 @@ $('#fPedido').addEventListener('submit', async e => {
     pago: eligePago() ? pagoElegido() : 'MercadoPago', notas: v('#pNotas'),
     items: carrito.map(c => ({ id: c.id, tono: c.tono || null, unidad: !!c.unidad, cantidad: c.cant }))
   };
+  const fm = faltaMinimo(lineas().reduce((a, l) => a + l.sub, 0));
+  if (fm) { $('#errPedido').textContent = `El pedido mínimo es de ${plata(fm.min, false)}. Te faltan ${plata(fm.falta, true)}.`; return; }
   if (!cliente && pedido.nombre.length < 2) { $('#errPedido').textContent = 'Escribí tu nombre.'; return; }
   if (!cliente && pedido.apellido.length < 2) { $('#errPedido').textContent = 'Escribí tu apellido.'; return; }
   if (!cliente && pedido.telefono.replace(/\D/g, '').length < 8) { $('#errPedido').textContent = 'Escribí tu WhatsApp con código de área.'; return; }
@@ -408,7 +419,7 @@ $('#fPedido').addEventListener('submit', async e => {
     }
   } catch (er) {
     $('#errPedido').textContent = (er && er.message && !/fetch|network/i.test(er.message)) ? er.message : 'No se pudo enviar el pedido. Revisá tu conexión y probá de nuevo.';
-  } finally { $('#bEnviar').disabled = false; }
+  } finally { $('#bEnviar').disabled = !!faltaMinimo(lineas().reduce((a, l) => a + l.sub, 0)); }
 });
 
 // ---------- pago con Mercado Pago ----------
